@@ -34,7 +34,7 @@ small,.vide{color:var(--mut)}
 .vide{text-align:center;padding:40px 10px}
 .ligne{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:12px 0}
 .ligne .nom{grid-column:1/-1}
-.statut{margin:4px 0;font-weight:600}
+.statut{display:block;margin:10px 0 4px;font-weight:600}
 textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border:2px solid var(--vide);border-radius:12px;padding:8px}
 .import{padding:0 14px 12px}
 #importer{font:600 .9rem Outfit,system-ui,sans-serif;color:#fff;background:var(--ac);border:0;border-radius:99px;padding:9px 18px;cursor:pointer}
@@ -130,7 +130,16 @@ function calculer() {
     let complet = true;
     let sousSeuil = false;
     ue.ecues.forEach(([nom, coef, seuil], j) => {
-      const m = matiere(i + "-" + j);
+      let m = matiere(i + "-" + j);
+      let avant = null;
+      let ratt = null;
+      if (notes.ratt) {
+        ratt = nombre(notes.ratt[i + "-" + j] || "");
+      }
+      if (ratt !== null && ratt <= 20) {
+        avant = m;
+        m = {moy: ratt, poids: 100, ratt: true};
+      }
       let moy = null;
       let etat = "";
       if (m === null) {
@@ -157,10 +166,19 @@ function calculer() {
       if (notes.com && notes.com[i + "-" + j]) {
         statut += " · communiquée : " + notes.com[i + "-" + j];
       }
+      if (m !== null && m.ratt) {
+        statut = "Rattrapage : " + texte(m.moy);
+        if (avant !== null) {
+          statut += " (remplace " + texte(avant.moy) + ")";
+        }
+      }
       statuts[i + "-" + j].textContent = statut;
       let court = "";
       if (m !== null && m.poids < 100) {
         court = "partielle";
+      }
+      if (m !== null && m.ratt) {
+        court = "rattrapage";
       }
       sous[i + "-" + j].textContent = court;
     });
@@ -300,6 +318,22 @@ UES.forEach((ue, i) => {
       lignes(cle, zone);
     };
     lignes(cle, zone);
+    const titreRatt = creer("label", "Note de rattrapage (remplace la moyenne de la matière)", e.dedans, "statut");
+    titreRatt.htmlFor = "ratt-" + cle;
+    const champRatt = creer("input", "", e.dedans);
+    champRatt.id = "ratt-" + cle;
+    champRatt.inputMode = "decimal";
+    champRatt.placeholder = "Vide si pas de rattrapage";
+    if (notes.ratt) {
+      champRatt.value = notes.ratt[cle] || "";
+    }
+    champRatt.oninput = () => {
+      if (!notes.ratt) {
+        notes.ratt = {};
+      }
+      notes.ratt[cle] = champRatt.value;
+      sauver();
+    };
   });
 });
 document.getElementById("importer").onclick = () => {

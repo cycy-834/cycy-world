@@ -31,6 +31,7 @@ const sites = [
   {icone:"💻", cat:"Projets", nom:"Coding Progress : suivre mes progrès en programmation", texte:"Assistant pédagogique, sur connexion.", url:"https://coding-progress-livid.vercel.app"},
   {icone:"🇰🇷", cat:"Perso", nom:"Apprendre l'alphabet et la langue coréenne", texte:"Hangeul Studio.", url:"https://cycy-834.github.io/Hangeul-studio/"},
   {icone:"🚗", cat:"Perso", nom:"Réviser le code de la route", texte:"Fiches, questions et examen blanc.", url:"pages/code-route.html"},
+  {icone:"🔤", cat:"Jeux", nom:"Mot du jour : deviner un mot de 5 lettres", texte:"6 essais, un nouveau mot chaque jour.", url:"pages/mot-du-jour.html"},
   {icone:"📘", cat:"Cours et révisions", sem:"S3", nom:"Fiche C : pointeurs, listes, threads et bits", texte:"Fiche de révision.", url:"pages/fiche-b6.html"},
   {icone:"⏱️", cat:"Cours et révisions", sem:"S3", nom:"Les erreurs à éviter en C avant l'examen", texte:"L'essentiel et les erreurs à éviter.", url:"pages/b6-derniere-minute.html"},
   {icone:"🕸️", cat:"Cours et révisions", sem:"S3", nom:"Fiche d'algo sur les graphes", texte:"Parcours, Warshall, trouver-réunir.", url:"pages/graphes.html"},
@@ -64,7 +65,7 @@ function ajouterCarte(s, parent = zone) {
   carte.innerHTML = `<span class="i">${s.icone}</span><div><h2>${s.nom}</h2><p>${s.texte}</p></div><span class="t">${etat}</span>`;
   parent.appendChild(carte);
 }
-for (const cat of ["Projets", "Perso", "Cours et révisions", "Bientôt"]) {
+for (const cat of ["Projets", "Perso", "Jeux", "Cours et révisions", "Bientôt"]) {
   ajouterTitre("h3", "♡ " + cat);
   if (cat === "Cours et révisions") {
     for (const sem of ["S3", "S4"]) {

@@ -18,7 +18,7 @@ a.c:hover p,a.c:hover .t,a.c:focus-visible p,a.c:focus-visible .t{color:var(--on
 .c div:nth-child(2){flex:1}.c h2{margin:0;font-size:1rem}.c p{margin:0;font-size:.85rem}
 .t{font-size:.9rem;font-weight:700;color:var(--ac);padding-right:6px;white-space:nowrap}
 .soon{border-style:dashed;opacity:.7}
-h4{margin:14px 0 10px;padding-left:12px;border-left:4px solid var(--ln);color:var(--mut)}
+summary{margin:14px 0 10px;padding:8px 14px;border-radius:999px;background:var(--ln);color:var(--ink);font-weight:700;cursor:pointer}
 </style></head><body><main>
 <h1>🎀 Cycy World</h1>
 <p>✨ Tous mes sites au même endroit ✨</p>
@@ -50,7 +50,7 @@ function ajouterTitre(balise, texte) {
   titre.textContent = texte;
   zone.appendChild(titre);
 }
-function ajouterCarte(s) {
+function ajouterCarte(s, parent = zone) {
   let carte = document.createElement("div");
   let etat = "⏳";
   carte.className = "c soon";
@@ -61,7 +61,7 @@ function ajouterCarte(s) {
     etat = "→";
   }
   carte.innerHTML = `<span class="i">${s.icone}</span><div><h2>${s.nom}</h2><p>${s.texte}</p></div><span class="t">${etat}</span>`;
-  zone.appendChild(carte);
+  parent.appendChild(carte);
 }
 for (const cat of ["Projets", "Perso", "Cours et révisions", "Bientôt"]) {
   ajouterTitre("h3", "♡ " + cat);
@@ -71,13 +71,18 @@ for (const cat of ["Projets", "Perso", "Cours et révisions", "Bientôt"]) {
       if (sem === "S4") {
         libelle = "S4 🇰🇷";
       }
-      ajouterTitre("h4", libelle);
+      const bloc = document.createElement("details");
+      bloc.open = true;
+      const resume = document.createElement("summary");
+      resume.textContent = libelle;
+      bloc.appendChild(resume);
+      zone.appendChild(bloc);
       const cours = sites.filter(s => s.cat === cat && s.sem === sem);
       for (const s of cours) {
-        ajouterCarte(s);
+        ajouterCarte(s, bloc);
       }
       if (cours.length === 0) {
-        ajouterCarte({icone:"🌸", nom:"Bientôt les cours du " + sem, texte:"Cette partie se remplira au fil du semestre."});
+        ajouterCarte({icone:"🌸", nom:"Bientôt les cours du " + sem, texte:"Cette partie se remplira au fil du semestre."}, bloc);
       }
     }
   } else {

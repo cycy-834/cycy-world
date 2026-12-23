@@ -106,12 +106,16 @@ function calculer() {
     let coefs = 0;
     let coefsTous = 0;
     let sousSeuil = false;
+    let incomplet = false;
     ue.ecues.forEach(([nom, coef, seuil], j) => {
       const m = matiere(notes[i + "-" + j] || []);
       coefsTous += coef;
       if (m !== null) {
         total += m.moy * coef;
         coefs += coef;
+        if (m.poids < 100) {
+          incomplet = true;
+        }
         if (m.moy < seuil) {
           sousSeuil = true;
         }
@@ -137,6 +141,8 @@ function calculer() {
       } else if (besoin > 0) {
         texte += " · il faut " + f(besoin) + " de moyenne sur les matières sans note";
       }
+    } else if (incomplet) {
+      texte += " (provisoire)";
     } else if (moy >= 10 && !sousSeuil) {
       texte += " ✅";
       zone.className = "ok";

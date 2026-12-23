@@ -24,6 +24,7 @@ p{margin:4px 0;color:var(--mut);font-size:.9rem}
 .touches button.bien{background:var(--bien);color:#fff}
 .touches button.place{background:var(--place);color:#fff}
 .touches button.non{background:var(--non);color:#fff}
+#nouveau{margin:0 0 12px;border:0;border-radius:99px;background:var(--ac);color:#fff;font:800 1rem ui-rounded,system-ui,sans-serif;padding:11px 22px;cursor:pointer}
 button:focus-visible,a:focus-visible{outline:3px solid var(--ac)}
 </style></head><body><main>
 <a href="../index.html" id="retour">← Cycy World</a>
@@ -31,6 +32,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--ac)}
 <p>5 lettres, 6 essais, sans accents.<br>Vert : bien placée. Orange : mal placée. Gris : absente.</p>
 <div id="grille"></div>
 <p id="message" role="status"></p>
+<button id="nouveau" hidden>Nouveau mot ↻</button>
 <div id="clavier"></div>
 <p id="stats"></p>
 </main>
@@ -41,8 +43,8 @@ const DICO = new Set(TOUS.match(/.{5}/g));
 const CLE = "cycy-mot-du-jour";
 const aujourdhui = new Date();
 const numero = Math.floor(Date.UTC(aujourdhui.getFullYear(), aujourdhui.getMonth(), aujourdhui.getDate()) / 86400000);
-const secret = REPONSES[numero % REPONSES.length];
-let jeu = {jour: numero, essais: [], serie: 0, victoires: 0, parties: 0, gagneLe: 0};
+let secret = REPONSES[numero % REPONSES.length];
+let jeu = {jour: numero, essais: [], serie: 0, victoires: 0, parties: 0};
 try {
   const garde = JSON.parse(localStorage.getItem(CLE));
   if (garde) {
@@ -52,10 +54,11 @@ try {
 if (jeu.jour !== numero) {
   jeu.jour = numero;
   jeu.essais = [];
+  jeu.mot = null;
 }
-// Une série s'arrête si on n'a pas gagné hier ni aujourd'hui
-if (jeu.gagneLe < numero - 1) {
-  jeu.serie = 0;
+// Mot choisi avec le bouton « Nouveau mot »
+if (jeu.mot) {
+  secret = jeu.mot;
 }
 let saisie = "";
 
@@ -128,11 +131,12 @@ function dessiner() {
       b.className = touches[b.dataset.lettre] || "";
     }
   }
+  document.getElementById("nouveau").hidden = !fini();
   document.getElementById("stats").textContent = "Série : " + jeu.serie + " · Victoires : " + jeu.victoires + " / " + jeu.parties;
   if (gagne()) {
-    dire("Bravo, trouvé en " + jeu.essais.length + " ! Reviens demain pour un nouveau mot.");
+    dire("Bravo, trouvé en " + jeu.essais.length + " !");
   } else if (fini()) {
-    dire("Perdu, c'était " + secret + ". Nouveau mot demain !");
+    dire("Perdu, c'était " + secret + ".");
   }
 }
 function taper(touche) {
@@ -155,7 +159,6 @@ function taper(touche) {
         if (gagne()) {
           jeu.victoires++;
           jeu.serie++;
-          jeu.gagneLe = numero;
         } else {
           jeu.serie = 0;
         }
@@ -206,5 +209,19 @@ document.addEventListener("keydown", (e) => {
     taper(e.key.toUpperCase());
   }
 });
+document.getElementById("nouveau").onclick = (e) => {
+  let choix = secret;
+  while (choix === secret) {
+    choix = REPONSES[Math.floor(Math.random() * REPONSES.length)];
+  }
+  secret = choix;
+  jeu.mot = choix;
+  jeu.essais = [];
+  saisie = "";
+  sauver();
+  e.target.blur();
+  dire("Nouveau mot, à toi !");
+  dessiner();
+};
 dessiner();
 </script></body></html>

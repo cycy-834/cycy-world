@@ -26,6 +26,7 @@ a.c:hover p,a.c:hover .t,a.c:focus-visible p,a.c:focus-visible .t{color:var(--on
 <script>
 // Pour ajouter un site : copie une ligne (cat = sa rubrique). Sans "url", il s'affiche « Bientôt ».
 const sites = [
+  {icone:"💻", cat:"Projets", nom:"Coding Progress : suivre mes progrès en programmation", texte:"Assistant pédagogique, sur connexion.", url:"https://coding-progress-livid.vercel.app"},
   {icone:"🇰🇷", cat:"Perso", nom:"Apprendre l'alphabet et la langue coréenne", texte:"Hangeul Studio.", url:"https://cycy-834.github.io/Hangeul-studio/"},
   {icone:"🚗", cat:"Perso", nom:"Réviser le code de la route", texte:"Fiches, questions et examen blanc.", url:"pages/code-route.html"},
   {icone:"📘", cat:"Cours et révisions", nom:"Fiche C : pointeurs, listes, threads et bits", texte:"Fiche de révision.", url:"pages/fiche-b6.html"},
@@ -43,7 +44,7 @@ const sites = [
   {icone:"✈️", cat:"Bientôt", nom:"Carnet Corée", texte:"Checklist, budget et compte à rebours."}
 ];
 const zone = document.getElementById("sites");
-for (const cat of ["Perso", "Cours et révisions", "Bientôt"]) {
+for (const cat of ["Projets", "Perso", "Cours et révisions", "Bientôt"]) {
   const titre = document.createElement("h3");
   titre.textContent = "♡ " + cat;
   zone.appendChild(titre);

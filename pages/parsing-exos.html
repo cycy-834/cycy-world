@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exos type exam : parsing en C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f8;--surface:#ffffff;--ink:#12203a;--muted:#55657f;--line:#d5deea;
+  --teal:#0b8f7e;--teal-bg:#dff5f0;--amber:#b86e00;--amber-bg:#fdf0d5;--red:#c9363b;--red-bg:#fde6e6;--blue:#2f5fd0;--blue-bg:#e3ebfd;
+  --code-bg:#12203a;--code-ink:#e8eefc;
+  --head:"Bricolage Grotesque",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1626;--surface:#16213a;--ink:#e8eefc;--muted:#9fb0cf;--line:#2a3a5c;
+    --teal:#3fd2bd;--teal-bg:#123a3a;--amber:#f2b64a;--amber-bg:#3a2d10;--red:#ff7a7f;--red-bg:#3d1a20;--blue:#8fb0ff;--blue-bg:#1c2c54;
+    --code-bg:#0a1120;--code-ink:#e8eefc;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1626;--surface:#16213a;--ink:#e8eefc;--muted:#9fb0cf;--line:#2a3a5c;
+  --teal:#3fd2bd;--teal-bg:#123a3a;--amber:#f2b64a;--amber-bg:#3a2d10;--red:#ff7a7f;--red-bg:#3d1a20;--blue:#8fb0ff;--blue-bg:#1c2c54;
+  --code-bg:#0a1120;--code-ink:#e8eefc;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+h1{font-size:clamp(30px,8vw,44px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:22px;font-weight:700}
+p{margin:6px 0}
+.lead{color:var(--muted);font-size:17px;margin-top:10px}
+.pill{display:inline-block;background:var(--amber-bg);color:var(--amber);font-weight:600;border-radius:99px;padding:3px 12px;font-size:14px;margin-bottom:12px}
+code{font-family:var(--mono);font-size:.88em;background:var(--blue-bg);color:var(--blue);padding:1px 6px;border-radius:6px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.toc a{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:22px}
+.ex header{display:flex;gap:12px;align-items:center;margin-bottom:8px}
+.ex .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;font:700 18px var(--head)}
+:root[data-theme="dark"] .ex .n{color:#06122e}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .ex .n{color:#06122e}}
+.lvl{font-size:13px;font-weight:600;border-radius:99px;padding:2px 10px;margin-left:auto;white-space:nowrap}
+.l1{background:var(--teal-bg);color:var(--teal)}.l2{background:var(--amber-bg);color:var(--amber)}.l3{background:var(--red-bg);color:var(--red)}
+ul.todo{margin:8px 0;padding-left:20px}
+pre{margin:10px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;overflow-x:auto;font:13px/1.55 var(--mono);white-space:pre}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+.data{border-left:4px solid var(--blue)}
+details{margin-top:12px;border:1px solid var(--teal);border-radius:12px;background:var(--teal-bg);overflow:hidden}
+summary{cursor:pointer;font-weight:700;padding:12px 14px;color:var(--teal);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "}
+details[open] summary::before{content:"▾ "}
+details .in{padding:0 14px 14px;color:var(--ink)}
+details pre{margin-top:6px}
+.why{margin:10px 0 0;padding:10px 12px;background:var(--surface);border-radius:10px;font-size:15px}
+.why b{color:var(--teal)}
+.hint{color:var(--muted);font-size:15px;margin-top:8px}
+.grid{display:grid;gap:8px;margin-top:10px}
+.grid div{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px}
+.grid b{color:var(--teal);white-space:nowrap}
+.note{background:var(--amber-bg);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;margin-top:18px;font-size:15px}
+</style>
+</head>
+<body>
+<main>
+
+<span class="pill">Entraînement · TP en condition d’examen</span>
+<h1>4 exos corrigés sur le parsing</h1>
+<p class="lead">Cherche seul, avec ton cours sous la main. Ouvre la correction seulement après. Les exemples utilisent cJSON : remplace par les fonctions de ta lib si elle est différente.</p>
+<div class="toc"><a href="#e1">Exo 1</a><a href="#e2">Exo 2</a><a href="#e3">Exo 3</a><a href="#e4">Exo 4</a><a href="#bareme">Barème</a></div>
+
+<section class="ex" id="e1">
+  <header><div class="n">1</div><h2>Lire un objet</h2><span class="lvl l1">Échauffement</span></header>
+  <p>Le programme reçoit cette chaîne :</p>
+  <pre class="data"><code>{"nom":"Tom","age":19}</code></pre>
+  <ul class="todo">
+    <li>Affiche <code>Tom a 19 ans</code>.</li>
+    <li>Si le JSON est invalide, ou si un champ manque ou a le mauvais type, affiche une erreur sur <code>stderr</code> et retourne 1.</li>
+    <li>Aucune fuite mémoire.</li>
+  </ul>
+  <details><summary>Voir la correction</summary><div class="in">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;cjson/cJSON.h&gt;
+
+int main(void)
+{
+    const char *txt = "{\"nom\":\"Tom\",\"age\":19}";
+
+    cJSON *racine = cJSON_Parse(txt);
+    if (racine == NULL)
+    {
+        fprintf(stderr, "JSON invalide\n");
+        return 1;
+    }
+
+    int ret = 0;
+    cJSON *nom = cJSON_GetObjectItem(racine, "nom");
+    cJSON *age = cJSON_GetObjectItem(racine, "age");
+
+    if (cJSON_IsString(nom) &amp;&amp; cJSON_IsNumber(age))
+    {
+        printf("%s a %d ans\n", nom-&gt;valuestring, age-&gt;valueint);
+    }
+    else
+    {
+        fprintf(stderr, "champ manquant ou mauvais type\n");
+        ret = 1;
+    }
+
+    cJSON_Delete(racine);
+    return ret;
+}</code></pre>
+    <p class="why"><b>À retenir.</b> On ne fait pas de <code>return</code> direct entre le parse et le Delete : on garde un code de retour et on libère toujours à la fin.</p>
+  </div></details>
+</section>
+
+<section class="ex" id="e2">
+  <header><div class="n">2</div><h2>Parcourir un tableau</h2><span class="lvl l1">Facile</span></header>
+  <pre class="data"><code>{"notes":[12,15,8,17]}</code></pre>
+  <ul class="todo">
+    <li>Écris <code>int stats(const cJSON *racine, double *somme, double *max)</code>.</li>
+    <li>Elle renvoie 0 si tout va bien, -1 si <code>notes</code> est absent, n’est pas un tableau, est vide, ou contient autre chose que des nombres.</li>
+  </ul>
+  <p class="hint">Piège : initialise <code>max</code> avec la première note, pas avec 0.</p>
+  <details><summary>Voir la correction</summary><div class="in">
+<pre><code>int stats(const cJSON *racine, double *somme, double *max)
+{
+    cJSON *notes = cJSON_GetObjectItem(racine, "notes");
+    if (!cJSON_IsArray(notes))
+    {
+        return -1;
+    }
+    if (cJSON_GetArraySize(notes) == 0)
+    {
+        return -1;
+    }
+
+    int premier = 1;
+    *somme = 0;
+    *max = 0;
+
+    cJSON *n = NULL;
+    cJSON_ArrayForEach(n, notes)
+    {
+        if (!cJSON_IsNumber(n))
+        {
+            return -1;
+        }
+        *somme += n-&gt;valuedouble;
+        if (premier == 1)
+        {
+            *max = n-&gt;valuedouble;
+            premier = 0;
+        }
+        else if (n-&gt;valuedouble &gt; *max)
+        {
+            *max = n-&gt;valuedouble;
+        }
+    }
+    return 0;
+}</code></pre>
+    <p class="why"><b>À retenir.</b> Chaque élément est vérifié avant lecture. La fonction ne libère rien : elle ne possède pas l’arbre, c’est l’appelant qui fait le <code>Delete</code>.</p>
+  </div></details>
+</section>
+
+<section class="ex" id="e3">
+  <header><div class="n">3</div><h2>Tableau d’objets</h2><span class="lvl l2">Typique examen</span></header>
+  <pre class="data"><code>{"eleves":[
+  {"nom":"Ana","notes":[14,16]},
+  {"nom":"Bob","notes":[]},
+  {"prenom":"Eve","notes":[10]},
+  {"nom":"Léo","notes":[9,"x"]}
+]}</code></pre>
+  <ul class="todo">
+    <li>Pour chaque élève valide, affiche <code>nom : moyenne</code>.</li>
+    <li>Pour un élève invalide (nom absent, notes vides ou mauvais type), affiche <code>entrée i ignorée</code> et continue.</li>
+    <li>Découpe en fonctions : une pour la moyenne, une pour traiter un élève.</li>
+  </ul>
+  <details><summary>Voir la correction</summary><div class="in">
+<pre><code>static int moyenne(const cJSON *notes, double *moy)
+{
+    if (!cJSON_IsArray(notes))
+    {
+        return -1;
+    }
+    int nb = cJSON_GetArraySize(notes);
+    if (nb == 0)
+    {
+        return -1;
+    }
+
+    double somme = 0;
+    cJSON *n = NULL;
+    cJSON_ArrayForEach(n, notes)
+    {
+        if (!cJSON_IsNumber(n))
+        {
+            return -1;
+        }
+        somme += n-&gt;valuedouble;
+    }
+    *moy = somme / nb;
+    return 0;
+}
+
+static int traiter_eleve(const cJSON *eleve)
+{
+    cJSON *nom = cJSON_GetObjectItem(eleve, "nom");
+    cJSON *notes = cJSON_GetObjectItem(eleve, "notes");
+    double moy = 0;
+
+    if (!cJSON_IsString(nom))
+    {
+        return -1;
+    }
+    if (moyenne(notes, &amp;moy) != 0)
+    {
+        return -1;
+    }
+    printf("%s : %.2f\n", nom-&gt;valuestring, moy);
+    return 0;
+}
+
+void afficher(const cJSON *racine)
+{
+    cJSON *eleves = cJSON_GetObjectItem(racine, "eleves");
+    if (!cJSON_IsArray(eleves))
+    {
+        fprintf(stderr, "eleves absent\n");
+        return;
+    }
+
+    int i = 0;
+    cJSON *e = NULL;
+    cJSON_ArrayForEach(e, eleves)
+    {
+        if (traiter_eleve(e) != 0)
+        {
+            printf("entrée %d ignorée\n", i);
+        }
+        i++;
+    }
+}</code></pre>
+    <p class="why"><b>À retenir.</b> Les fonctions courtes à un seul rôle sont plus faciles à tester. La division se fait par <code>nb</code> après le test « tableau vide », sinon division par zéro.</p>
+  </div></details>
+</section>
+
+<section class="ex" id="e4">
+  <header><div class="n">4</div><h2>Du fichier à l’arbre</h2><span class="lvl l3">Complet</span></header>
+  <p>Le fichier est passé en argument du programme :</p>
+  <pre class="data"><code>{"users":[{"nom":"Ana","actif":true},
+          {"nom":"Bob","actif":false},
+          {"nom":"Eve","actif":true}]}</code></pre>
+  <ul class="todo">
+    <li>Écris <code>char *lire_fichier(const char *chemin)</code> : renvoie le contenu en chaîne C, ou <code>NULL</code> en cas d’erreur.</li>
+    <li>Dans <code>main</code>, affiche le nombre d’utilisateurs actifs.</li>
+    <li>Gère : mauvais nombre d’arguments, fichier introuvable, JSON invalide.</li>
+    <li>Valgrind doit être propre.</li>
+  </ul>
+  <details><summary>Voir la correction</summary><div class="in">
+<pre><code>#include &lt;stdio.h&gt;
+#include &lt;stdlib.h&gt;
+#include &lt;cjson/cJSON.h&gt;
+
+char *lire_fichier(const char *chemin)
+{
+    FILE *f = fopen(chemin, "rb");
+    if (f == NULL)
+    {
+        return NULL;
+    }
+    if (fseek(f, 0, SEEK_END) != 0)
+    {
+        fclose(f);
+        return NULL;
+    }
+    long taille = ftell(f);
+    if (taille &lt; 0)
+    {
+        fclose(f);
+        return NULL;
+    }
+    rewind(f);
+
+    char *buf = malloc(taille + 1);
+    if (buf == NULL)
+    {
+        fclose(f);
+        return NULL;
+    }
+    size_t lus = fread(buf, 1, taille, f);
+    fclose(f);
+    if (lus != (size_t)taille)
+    {
+        free(buf);
+        return NULL;
+    }
+    buf[taille] = '\0';
+    return buf;
+}
+
+int main(int argc, char *argv[])
+{
+    if (argc != 2)
+    {
+        fprintf(stderr, "usage: %s fichier.json\n", argv[0]);
+        return 1;
+    }
+
+    char *texte = lire_fichier(argv[1]);
+    if (texte == NULL)
+    {
+        fprintf(stderr, "lecture impossible\n");
+        return 1;
+    }
+
+    cJSON *racine = cJSON_Parse(texte);
+    free(texte); /* le texte n'est plus utile apres le parse */
+    if (racine == NULL)
+    {
+        fprintf(stderr, "JSON invalide\n");
+        return 1;
+    }
+
+    int ret = 0;
+    cJSON *users = cJSON_GetObjectItem(racine, "users");
+    if (cJSON_IsArray(users))
+    {
+        int actifs = 0;
+        cJSON *u = NULL;
+        cJSON_ArrayForEach(u, users)
+        {
+            cJSON *actif = cJSON_GetObjectItem(u, "actif");
+            if (cJSON_IsTrue(actif))
+            {
+                actifs++;
+            }
+        }
+        printf("%d actifs\n", actifs);
+    }
+    else
+    {
+        fprintf(stderr, "users absent\n");
+        ret = 1;
+    }
+
+    cJSON_Delete(racine);
+    return ret;
+}</code></pre>
+    <p class="why"><b>À retenir.</b> Chaque ressource (fichier, buffer, arbre) a son propriétaire et se libère une fois. Dès que <code>cJSON_Parse</code> a rendu l’arbre, le texte d’origine peut être libéré.</p>
+  </div></details>
+</section>
+
+<h2 id="bareme" style="margin-top:30px">Auto-évaluation</h2>
+<p class="hint">Ce que l’examinateur cherche en général :</p>
+<div class="grid">
+  <div><span>Ça compile avec les bons flags</span><b>indispensable</b></div>
+  <div><span>Test de NULL après le parse</span><b>très important</b></div>
+  <div><span>Type vérifié avant chaque lecture</span><b>très important</b></div>
+  <div><span>Aucune fuite, aucun double free</span><b>important</b></div>
+  <div><span>Cas limites : vide, absent, mauvais type</span><b>important</b></div>
+  <div><span>Code découpé et lisible</span><b>bonus</b></div>
+</div>
+<div class="note">Pour t’entraîner en conditions réelles : chronomètre-toi (par exemple 45 min pour les exos 1 à 3), compile avec <code>-Wall -Wextra -Werror</code>, puis lance Valgrind sur ta solution avant d’ouvrir la correction.</div>
+
+</main>
+</body>
+</html>

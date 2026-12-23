@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Graphes : fiche partiel</title>
+<meta name="claude:search" content="Fiche de révision sur les graphes en Python : structures matrice et listes d’adjacence, parcours en largeur et profondeur, composantes connexes, plus court chemin, 2-coloration, plus long chemin, tri topologique, plus une fiche des erreurs à éviter. Style cahier à carreaux avec surligneurs pastel.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{--paper:#fbfaf6;--grid:#e3e8ef;--ink:#26303b;--soft:#5d6a78;--margin:#c4524a;--pink:#f9d6dd;--sage:#d8ebdc;--sky:#d5e6f6;--butter:#faefc2;--card:#ffffff;--code:#f3f5f8;--line:#d4dae2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--paper:#1b2027;--grid:#262d36;--ink:#e6eaef;--soft:#9aa6b3;--margin:#e0746b;--pink:#4a2b33;--sage:#264031;--sky:#25384c;--butter:#4a4222;--card:#222932;--code:#171c22;--line:#37404b}}
+:root[data-theme="dark"]{color-scheme:dark;--paper:#1b2027;--grid:#262d36;--ink:#e6eaef;--soft:#9aa6b3;--margin:#e0746b;--pink:#4a2b33;--sage:#264031;--sky:#25384c;--butter:#4a4222;--card:#222932;--code:#171c22;--line:#37404b}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--ink);font:400 16px/1.55 Nunito,system-ui,sans-serif}
+body::after{content:"";position:fixed;top:0;bottom:0;left:14px;width:2px;background:var(--margin);opacity:.7;pointer-events:none}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px 32px}
+h1,h2,h3{font-family:Caveat,cursive;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:48px}
+h2{font-size:36px;margin:44px 0 12px}
+h3{font-size:25px;margin-bottom:6px}
+.sub{color:var(--soft);margin:6px 0 16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;position:sticky;top:env(safe-area-inset-top,0px);padding:8px 0;background:var(--paper);z-index:5}
+nav a{padding:6px 14px;border-radius:99px;text-decoration:none;color:var(--ink);font-weight:800;font-size:14px}
+nav a:nth-child(1){background:var(--sage)}nav a:nth-child(2){background:var(--pink)}nav a:nth-child(3){background:var(--sky)}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:14px 0}
+.card.s{border-left:8px solid var(--sage)}.card.b{border-left:8px solid var(--sky)}.card.y{border-left:8px solid var(--butter)}.card.p{border-left:8px solid var(--pink)}
+.rule{display:inline-block;background:var(--butter);padding:1px 8px;border-radius:6px;font-weight:600;font-size:15px;margin:2px 0 8px}
+pre{margin:8px 0 0;background:var(--code);border-radius:10px;padding:10px 12px;overflow-x:auto;font:400 13px/1.5 "JetBrains Mono",ui-monospace,monospace;max-width:100%}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.88em;background:var(--code);padding:1px 5px;border-radius:5px}
+pre code{background:none;padding:0;font-size:inherit}
+mark{color:inherit;border-radius:4px;padding:0 2px}
+mark.g{background:var(--sage)}mark.r{background:var(--pink)}mark.b{background:var(--sky)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+.tw{overflow-x:auto}
+td,th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-family:Caveat,cursive;font-size:22px}
+ol,ul{padding-left:20px;margin:6px 0}
+li{margin:4px 0}
+.tree{display:flex;flex-direction:column;gap:6px;align-items:flex-start;margin:8px 0}
+.q{background:var(--sky);padding:6px 12px;border-radius:10px;font-weight:600;font-size:14.5px}
+.a{margin-left:18px;padding:6px 12px;border-radius:10px;font-size:14.5px}
+.a.s1{background:var(--sage)}.a.s2{background:var(--butter)}.a.s3{background:var(--pink)}.a.s4{background:var(--code)}
+svg{width:100%;max-width:340px;height:auto;display:block;margin:8px auto}
+svg text{font:700 15px Nunito,sans-serif;fill:var(--ink);text-anchor:middle;dominant-baseline:central}
+svg .n{fill:var(--card);stroke:var(--ink);stroke-width:1.6}
+svg .t{stroke:var(--ink);stroke-width:2;fill:none}
+.legend{display:flex;gap:8px;flex-wrap:wrap;font-size:14px;margin-top:4px}
+.legend span{padding:2px 10px;border-radius:99px;font-weight:600}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px}
+.note{border-radius:6px 6px 16px 6px;padding:12px 14px;box-shadow:2px 3px 0 var(--line);font-size:15px}
+.note:nth-child(4n+1){background:var(--pink)}.note:nth-child(4n+2){background:var(--butter)}.note:nth-child(4n+3){background:var(--sky)}.note:nth-child(4n){background:var(--sage)}
+.note b{display:block;font-family:Caveat,cursive;font-size:23px;line-height:1.15;margin-bottom:4px}
+.bad,.ok{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12.5px;background:var(--card);border-radius:6px;padding:3px 7px;margin-top:5px;display:block;overflow-x:auto;white-space:nowrap}
+.bad::before{content:"✗ ";color:var(--margin);font-weight:700}.ok::before{content:"✓ ";color:#3e8e57;font-weight:700}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+a:focus-visible{outline:3px solid var(--margin);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<h1>Graphes : fiche partiel</h1>
+<p class="sub">Tes TD1 et TD2 remis au propre : à savoir par cœur, puis les pièges.</p>
+<nav><a href="#memo">Mémo</a><a href="#erreurs">Pièges</a><a href="#hors-code">Hors code</a></nav>
+
+<section id="memo">
+<h2>La méthode à suivre</h2>
+<div class="card y">
+<h3>Face à un énoncé</h3>
+<ol>
+<li>Repère le <b>type de graphe</b> : orienté ou non, matrice ou listes (<code>adj</code> ou <code>adjlists</code>).</li>
+<li>Pose-toi tes <b>5 questions</b> : quel parcours (largeur, profondeur, les deux) ? complet ? quelles marques ? peut être interrompu ? liaisons non empruntées utiles ?</li>
+<li>Choisis les <b>marques</b> (voir tableau plus bas).</li>
+<li>Écris la <b>fonction aux</b> (récursive ou avec file), puis la <b>fonction principale</b> : <code>for s in range(G.order)</code> et <code>if non marqué</code>.</li>
+<li>Si le parcours peut s’arrêter : l’aux renvoie <code>True/False</code>, la principale renvoie <code>None</code> ou <code>False</code> en cas d’échec.</li>
+<li>Teste sur un mini graphe de 3 sommets.</li>
+</ol>
+</div>
+<div class="card b tw">
+<h3>Réflexes : énoncé → outil</h3>
+<table>
+<tr><th>L’énoncé dit…</th><th>Tu fais…</th></tr>
+<tr><td>nombre de composantes connexes</td><td>parcours complet, marque = numéro <code>k</code></td></tr>
+<tr><td>chemin de x à y</td><td>largeur + pères, puis remonter et <code>reverse()</code></td></tr>
+<tr><td>distance, excentricité, rayon, centre</td><td>largeur + <code>dist</code></td></tr>
+<tr><td>2-coloration, biparti</td><td>parcours, couleur <code>-M[x]</code>, interrompu</td></tr>
+<tr><td>cycle, plus long chemin (DAG)</td><td>profondeur, 3 marques 0 / 1 / 2</td></tr>
+<tr><td>tri topologique</td><td>profondeur, suffixes, liste inversée</td></tr>
+<tr><td>type des arcs (avant, arrière, croisé)</td><td>profondeur avec <code>pref</code> / <code>suff</code></td></tr>
+</table>
+</div>
+<div class="card s tw">
+<h3>Les marques : conventions de tes TD</h3>
+<table>
+<tr><td><code>-2</code></td><td>non marqué (pères, <code>pref</code>, <code>suff</code>)</td></tr>
+<tr><td><code>-1</code></td><td>racine (pas de père)</td></tr>
+<tr><td><code>0 / 1 / 2</code></td><td>non vu / préfixe fait / suffixe fait (cycles, topo)</td></tr>
+<tr><td><code>k</code></td><td>numéro de composante connexe (0 = pas vu)</td></tr>
+<tr><td><code>1 / -1</code></td><td>deux couleurs, 0 = pas colorié</td></tr>
+</table>
+</div>
+
+<h2>Les structures</h2>
+<div class="card s">
+<h3>Matrice et listes</h3>
+<p><span class="rule">matrice : <code>adj[x][y]</code> = nombre de liens x → y</span> Non orienté : on modifie 2 cases (symétrique). Listes : longueurs différentes, doublons si liens multiples.</p>
+<pre><code>class GraphMat:
+    def __init__(self, order, directed=False, labels=None):
+        self.order = order
+        self.directed = directed
+        self.adj = [[0 for j in range(order)] for i in range(order)]
+        self.labels = labels
+
+class Graph:
+    def __init__(self, order, directed=False, labels=None):
+        self.order = order
+        self.directed = directed
+        self.adjlists = []
+        for _ in range(order):
+            self.adjlists.append([])
+        self.labels = labels</code></pre>
+<pre><code>def in_out_degree(G):          # listes
+    d_in = [0] * G.order
+    d_out = [0] * G.order
+    for i in range(G.order):
+        for j in G.adjlists[i]:
+            d_out[i] += 1
+            d_in[j] += 1
+    return (d_in, d_out)</code></pre>
+<p>Degré en matrice : somme de chaque ligne (<code>d[y] += adj[y][x]</code>).</p>
+<p><span class="rule">dot non orienté : n’afficher qu’une fois chaque arête</span></p>
+<pre><code>for x in range(G.order):
+    for y in G.adjlists[x]:
+        <mark class="g">if y >= x:</mark>
+            s += f"{x} {link} {y}\n"
+# matrice : for y in range(x, order) et ... * adj[x][y]</code></pre>
+</div>
+
+<h2>Les parcours</h2>
+<div class="card b">
+<h3>Largeur (BFS) avec pères</h3>
+<pre><code>def __bfs(G, s, M):
+    q = Queue()
+    q.enqueue(s)
+    M[s] = -1                      # racine
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if M[y] == -2:
+                <mark class="g">M[y] = x</mark>              # père, on marque à l'enqueue
+                q.enqueue(y)
+
+def bfs(G):
+    M = [-2] * G.order
+    for s in range(G.order):
+        if M[s] == -2:
+            __bfs(G, s, M)
+    return M</code></pre>
+</div>
+<div class="card b">
+<h3>Profondeur (DFS) avec forêt couvrante</h3>
+<pre><code>def __dfs(G, x, M, p):
+    M[x] = p
+    for y in G.adjlists[x]:
+        if M[y] == -2:
+            __dfs(G, y, M, x)
+
+def dfs(G):
+    M = [-2] * G.order
+    for i in range(G.order):
+        if M[i] == -2:
+            __dfs(G, i, M, -1)
+    return M</code></pre>
+<p>Version matrice : seul le <code>for</code> change : <code>for i in range(order)</code> avec <code>adj[s][i] > 0</code>.</p>
+</div>
+
+<div class="card y">
+<h3>Types d’arcs</h3>
+<p><span class="rule">non orienté : seulement couvrant et arrière</span></p>
+<pre><code>def __dfs(G, s, M, p):
+    M[s] = p
+    for i in G.adjlists[s]:
+        if M[i] == -2:
+            print(s, "->", i, "couvrant")
+            __dfs(G, i, M, s)
+        <mark class="g">elif i != p:</mark>               # le père ne compte pas
+            print(s, "->", i, "arrière")</code></pre>
+<p><span class="rule">orienté : pref / suff, un seul compteur k</span></p>
+<svg viewBox="0 0 320 290" role="img" aria-label="Exemple de parcours en profondeur avec arc en avant 0 vers 4, arc en arrière 6 vers 0 et arc croisé 5 vers 4">
+<defs>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>
+</defs>
+<path class="t" marker-end="url(#ah)" d="M150 38L82 74"/><path class="t" marker-end="url(#ah)" d="M70 100V148"/>
+<path class="t" marker-end="url(#ah)" d="M170 38L218 74"/><path class="t" marker-end="url(#ah)" d="M230 100V130"/>
+<path class="t" marker-end="url(#ah)" d="M230 160V190"/><path class="t" marker-end="url(#ah)" d="M230 220V250"/>
+<path d="M144 32Q18 70 58 152" fill="none" stroke="#d7a928" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M243 135Q310 70 176 28" fill="none" stroke="#3e8e57" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M216 205Q140 195 84 170" fill="none" stroke="#c4524a" stroke-width="2.4" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<circle class="n" cx="160" cy="25" r="15"/><text x="160" y="25">0</text>
+<circle class="n" cx="70" cy="85" r="15"/><text x="70" y="85">1</text>
+<circle class="n" cx="70" cy="165" r="15"/><text x="70" y="165">4</text>
+<circle class="n" cx="230" cy="85" r="15"/><text x="230" y="85">3</text>
+<circle class="n" cx="230" cy="145" r="15"/><text x="230" y="145">6</text>
+<circle class="n" cx="230" cy="205" r="15"/><text x="230" y="205">5</text>
+<circle class="n" cx="230" cy="265" r="15"/><text x="230" y="265">2</text>
+</svg>
+<div class="legend"><span style="background:var(--butter)">0→4 avant</span><span style="background:var(--sage)">6→0 arrière</span><span style="background:var(--pink)">5→4 croisé</span></div>
+<p class="sub">Test pour x → y, dans cet ordre :</p>
+<div class="tree">
+<div class="q"><code>pref[y]</code> pas encore fixé ?</div><div class="a s1">oui : couvrant, on descend dans y</div>
+<div class="q"><code>suff[y]</code> pas encore fixé ?</div><div class="a s2">oui : arrière (y est un ancêtre, encore en cours)</div>
+<div class="q"><code>pref[y] &lt; pref[x]</code> ?</div><div class="a s3">oui : croisé</div>
+<div class="a s4">sinon : avant</div>
+</div>
+<pre><code>def __dfs_all(G, x, pref, suff, k):
+    pref[x] = k
+    k += 1
+    for y in G.adjlists[x]:
+        if pref[y] == -2:
+            print(x, "->", y, "couvrant")
+            k = __dfs_all(G, y, pref, suff, k)
+        elif suff[y] == -2:
+            print(x, "->", y, "arrière")
+        elif pref[y] &lt; pref[x]:
+            print(x, "->", y, "croisé")
+        else:
+            print(x, "->", y, "avant")
+    suff[x] = k
+    k += 1
+    return k
+
+def dfs_all(G):
+    pref = [-2] * G.order
+    suff = [-2] * G.order
+    k = 1
+    for i in range(G.order):
+        if pref[i] == -2:
+            k = __dfs_all(G, i, pref, suff, k)</code></pre>
+</div>
+
+<h2>Les applications</h2>
+<div class="card s">
+<h3>Composantes connexes</h3>
+<span class="rule">complet, marque = k, jamais interrompu</span>
+<pre><code>def __components(G, x, k, M):
+    M[x] = k
+    for y in G.adjlists[x]:
+        if M[y] == 0:
+            __components(G, y, k, M)
+
+def components(G):
+    M = [0] * G.order
+    k = 0
+    for s in range(G.order):
+        <mark class="g">if M[s] == 0:</mark>
+            k = k + 1
+            __components(G, s, k, M)
+    return (k, M)</code></pre>
+</div>
+<div class="card s">
+<h3>Chemin de départ à arrivée</h3>
+<span class="rule">largeur + pères, puis on remonte</span>
+<pre><code>def bfs_path(G, depart, arrivee, M):
+    M[depart] = -1
+    q = Queue()
+    q.enqueue(depart)
+    while not q.isempty():
+        x = q.dequeue()
+        for y in G.adjlists[x]:
+            if M[y] == -2:
+                M[y] = x
+                if y == arrivee:
+                    return True
+                q.enqueue(y)
+    return False
+
+def path(G, depart, arrivee):
+    M = [-2] * G.order
+    if not bfs_path(G, depart, arrivee, M):
+        return []
+    L = []
+    y = arrivee
+    while y != -1:
+        L.append(y)
+        y = M[y]
+    L.reverse()
+    return L</code></pre>
+<p>Version profondeur : même corps avec <code>M[y] = x</code> et <code>if dfs_path(G, y, arrivee, M, x): return True</code>.</p>
+</div>
+<div class="card s">
+<h3>Excentricité, rayon, centre</h3>
+<span class="rule">excentricité = distance max depuis un sommet, rayon = min des excentricités</span>
+<pre><code>def eccentricity(G, src):
+    dist = [-1] * G.order
+    q = Queue()
+    q.enqueue(src)
+    dist[src] = 0
+    while not q.isempty():
+        s = q.dequeue()
+        for adj in G.adjlists[s]:
+            if dist[adj] == -1:
+                dist[adj] = dist[s] + 1
+                q.enqueue(adj)
+    return dist[s]          # dernier sorti de la file = le plus loin
+
+def center(G):
+    excMin = eccentricity(G, 0)
+    L = [0]
+    for s in range(1, G.order):
+        e = eccentricity(G, s)
+        if e &lt; excMin:
+            excMin = e
+            L = [s]
+        elif e == excMin:
+            L.append(s)
+    return L</code></pre>
+</div>
+<div class="card s">
+<h3>2-coloration</h3>
+<span class="rule">complet, interrompu dès qu’une liaison est fausse</span>
+<pre><code>def __two_coloring(G, x, M):
+    for y in G.adjlists[x]:
+        if M[y] == 0:
+            M[y] = -M[x]
+            if not __two_coloring(G, y, M):
+                return False
+        elif M[y] == M[x]:
+            return False
+    return True
+
+def two_coloring(G):
+    M = [0] * G.order
+    for s in range(G.order):
+        if M[s] == 0:
+            M[s] = 1
+            if not __two_coloring(G, s, M):
+                return False
+    return True</code></pre>
+</div>
+<div class="card s">
+<h3>Plus long chemin (graphe orienté sans cycle)</h3>
+<span class="rule">profondeur, marques 0 / 1 / 2, dist et next</span>
+<pre><code>def __longuest_path(G, x, mark, dist, next):
+    mark[x] = 1                       # préfixe
+    for y in G.adjlists[x]:
+        if mark[y] == 0:
+            if not __longuest_path(G, y, mark, dist, next):
+                return False
+        <mark class="r">elif mark[y] != 2:</mark>          # y en cours : cycle
+            return False
+        if dist[x] &lt;= dist[y]:
+            dist[x] = dist[y] + 1
+            next[x] = y
+    mark[x] = 2                       # suffixe
+    return True
+
+def longuest_path(G):
+    mark = [0] * G.order
+    dist = [0] * G.order
+    next = [-1] * G.order
+    smax = 0
+    for i in range(G.order):
+        if mark[i] == 0:
+            if not __longuest_path(G, i, mark, dist, next):
+                return None
+        if dist[i] > dist[smax]:
+            smax = i
+    L = []
+    while smax != -1:
+        L.append(smax)
+        smax = next[smax]
+    return L</code></pre>
+</div>
+<div class="card s">
+<h3>Tri topologique</h3>
+<span class="rule">on ajoute x à la liste à son suffixe, puis on inverse</span>
+<pre><code>def __topologique(G, x, mark, L):
+    mark[x] = 1
+    for y in G.adjlists[x]:
+        if mark[y] == 0:
+            if not __topologique(G, y, mark, L):
+                return False
+        <mark class="r">elif mark[y] == 1:</mark>          # en cours : cycle
+            return False
+    L.append(x)
+    mark[x] = 2
+    return True
+
+def topologique(G):
+    mark = [0] * G.order
+    L = []
+    for i in range(G.order):
+        if mark[i] == 0:
+            if not __topologique(G, i, mark, L):
+                return None
+    L.reverse()
+    return L</code></pre>
+<p>Ton exemple : suffixes 1, 8, 5, 2, 0, 6, 3, 7, 4 donnent l’ordre 4, 7, 3, 6, 0, 2, 5, 8, 1.</p>
+</div>
+</section>
+
+<section id="erreurs">
+<h2>Les erreurs à ne pas faire</h2>
+<p class="sub">Tirées de tes brouillons et de tes corrections.</p>
+<div class="notes">
+<div class="note"><b>Oublier le test « pas marqué »</b>Dans la principale, on lance le parcours seulement si le sommet n’est pas déjà marqué.<span class="bad">k = k + 1 ; __components(...)</span><span class="ok">if M[s] == 0:</span></div>
+<div class="note"><b>= ou == ?</b>Une affectation de père s’écrit avec un seul =.<span class="bad">M[y] == a</span><span class="ok">M[y] = a</span></div>
+<div class="note"><b>Mauvais sommet dans la boucle</b>En file, on parcourt les voisins du sommet sorti (x), pas de celui de départ.<span class="bad">for y in G.adjlists[i]</span><span class="ok">for y in G.adjlists[x]</span></div>
+<div class="note"><b>Cycle : quelle marque ?</b>Cycle = on retombe sur un sommet en cours (1), pas fini (2).<span class="bad">elif mark[y] == 2: return False</span><span class="ok">elif mark[y] == 1: return False</span></div>
+<div class="note"><b>Parenthèses ou crochets</b>append est une méthode.<span class="bad">L.append[x]</span><span class="ok">L.append(x)</span></div>
+<div class="note"><b>Noms de variables incohérents</b>Le paramètre s’appelle i ? Utilise i partout dans la fonction.<span class="bad">def f(G, i, ...): mark[x] = 1</span><span class="ok">mark[i] = 1</span></div>
+<div class="note"><b>Écraser <code>len</code></b>Ne nomme jamais une liste <code>len</code> : tu perds la fonction. Prends <code>dist</code>.<span class="bad">len = [-2] * G.order</span><span class="ok">dist = [0] * G.order</span></div>
+<div class="note"><b>Matrice : oublier <code>.adj</code></b>La matrice est dans l’attribut <code>adj</code>.<span class="bad">Gmat[x][y]</span><span class="ok">Gmat.adj[x][y]</span></div>
+<div class="note"><b>Arêtes affichées 2 fois</b>Non orienté : la matrice et les listes sont symétriques. Filtre avec <code>y >= x</code>.</div>
+<div class="note"><b>Le père n’est pas un arc arrière</b>Non orienté : le voisin déjà marqué compte comme arrière seulement si c’est différent du père.<span class="ok">elif i != p:</span></div>
+<div class="note"><b>Marquer trop tard en largeur</b>On marque quand on enfile, pas quand on défile, sinon un sommet entre deux fois dans la file.</div>
+<div class="note"><b>Oublier de remonter les pères</b>Pour le chemin : partir de l’arrivée, remonter jusqu’à -1, puis <code>reverse()</code>.</div>
+<div class="note"><b>Matrice de listes</b>Construis-la avec une compréhension. <code>[[0]*n]*n</code> copie la même ligne n fois.</div>
+<div class="note"><b>Départ égal à arrivée</b>Ton <code>bfs_path</code> ne le gère pas : traite ce cas à part si l’énoncé le permet.</div>
+<div class="note"><b>Croisé ou avant ?</b>Les deux arrivent sur un sommet déjà fini. Compare <code>pref[y]</code> et <code>pref[x]</code> : plus petit = croisé.</div>
+<div class="note"><b>Valeur de retour de dfs_all</b>L’aux renvoie k et l’appel récursif fait <code>k = __dfs_all(...)</code>, sans ajouter +1 en plus.</div>
+</div>
+</section>
+
+<section id="hors-code">
+<h2>Hors code : Warshall et trouver-réunir</h2>
+<div class="card p">
+<p>Ces deux points reviennent dans l’annale que tu m’as indiquée. Ils ne sont pas dans tes notes de TD : vérifie les conventions de ton cours (racine = <code>-1</code> ou son propre père).</p>
+<pre><code>def warshall(M):             # M matrice booléenne, k tout à l'extérieur
+    n = len(M)
+    for k in range(n):
+        for i in range(n):
+            for j in range(n):
+                M[i][j] = M[i][j] or (M[i][k] and M[k][j])
+
+def trouver(P, x):
+    while P[x] != x:
+        x = P[x]
+    return x
+
+def reunir(P, x, y):
+    rx = trouver(P, x)
+    ry = trouver(P, y)
+    if rx != ry:
+        P[rx] = ry</code></pre>
+</div>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Démo invitation interactive</title>
+<meta name="claude:search" content="Démo d'une invitation d'anniversaire animée. On touche l'enveloppe pour l'ouvrir, puis on répond oui ou non. Page sombre avec confettis. Prototype d'invitation interactive avec réponse.">
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#17112b;color:#fff;font:16px system-ui,sans-serif;text-align:center;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+main{width:min(360px,92vw);padding:24px 0}
+button{font:inherit;font-weight:700;border:0;border-radius:99px;padding:14px 22px;cursor:pointer}
+</style></head><body><main>
+<style>
+small{color:#b9b0d6}
+#env{display:block;width:100%;background:#ff5d73;color:#fff;border-radius:20px;padding:70px 20px;font-size:22px;margin-top:16px;animation:w 1.4s ease-in-out infinite}
+@keyframes w{50%{transform:rotate(2deg) scale(1.03)}}
+#card{background:#fff;color:#221a3d;border-radius:24px;padding:28px 20px;margin-top:16px;animation:p .6s cubic-bezier(.2,1.6,.4,1)}
+@keyframes p{from{transform:scale(.4);opacity:0}}
+h1{font-size:40px;margin:8px 0;color:#ff5d73}
+.row{display:flex;gap:10px;justify-content:center;margin-top:20px;flex-wrap:wrap}
+#yes{background:#22b573;color:#fff}#no{background:#e9e6f2;color:#221a3d}
+#msg{font-weight:700;min-height:48px;margin:16px 0 0}
+i{position:fixed;top:-12px;width:9px;height:14px;animation:f 2.4s linear forwards;pointer-events:none}
+@keyframes f{to{transform:translateY(105vh) rotate(720deg)}}
+</style>
+<small>Démo : personnes et date inventées, aucune réponse n'est envoyée</small>
+<button id="env">💌 Léa t'a envoyé quelque chose<br><u>Touche pour ouvrir</u></button>
+<div id="card" hidden>
+<div>Tu es invité·e !</div><h1>Les 20 ans<br>de Léa 🎉</h1>
+<p><b>Samedi 16 janvier · 20h</b><br>Chez Léa<br><span id="cd"></span></p>
+<div class="row"><button id="yes">Je viens !</button><button id="no">Je ne peux pas</button></div>
+<p id="msg" aria-live="polite"></p>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function confetti(){const c=['#ff5d73','#ffd166','#22b573','#6c8cff'];for(let n=0;n<60;n++){const e=document.createElement('i');e.style.left=Math.random()*100+'vw';e.style.background=c[n%4];e.style.animationDelay=Math.random()*.6+'s';document.body.appendChild(e);setTimeout(()=>e.remove(),3500)}}
+$('env').onclick=()=>{$('env').hidden=true;$('card').hidden=false;confetti();
+const d=Math.ceil((new Date(2027,0,16,20)-new Date())/86400000);
+if(d>0){$('cd').textContent='Dans '+d+' jours'}};
+$('yes').onclick=()=>{$('msg').textContent='Trop bien, à samedi ! 🥳';confetti()};
+let k=0;$('no').onclick=()=>{const t=['Tu es sûr·e ? 🥺','Vraiment sûr·e ? Il y aura du gâteau 🍰','Bon… réponse notée. Tu vas nous manquer.'];$('msg').textContent=t[Math.min(k,2)];k++};
+</script></body></html>

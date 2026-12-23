@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Planning révisions S3</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F3F6FF;--card:#fff;--ink:#0E1A3A;--mute:#5B6785;--line:#DCE3F5;--acc:#2F5BFF;--ok:#12B886;--hero:#0E1A3A;--herotxt:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1022;--card:#141C36;--ink:#EEF2FF;--mute:#9AA6C8;--line:#243056;--acc:#6C8CFF;--hero:#1B2750;}}
+:root[data-theme="dark"]{--bg:#0A1022;--card:#141C36;--ink:#EEF2FF;--mute:#9AA6C8;--line:#243056;--acc:#6C8CFF;--hero:#1B2750;}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"DM Sans",system-ui,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;padding:12px 14px 40px}
+.hero{background:var(--hero);color:var(--herotxt);border-radius:22px;padding:22px 20px 18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-40px;top:-40px;width:150px;height:150px;border-radius:50%;background:#FFC93C;opacity:.9}
+.hero small{display:block;font-size:14px;opacity:.8;position:relative;z-index:1}
+.big{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:76px;line-height:1;margin:6px 0 2px;position:relative;z-index:1}
+.hero p{margin:0 0 14px;font-size:16px;position:relative;z-index:1;max-width:30ch}
+.bar{height:12px;border-radius:99px;background:rgba(255,255,255,.18);overflow:hidden;position:relative;z-index:1}
+.bar i{display:block;height:100%;width:0;background:#12E0A8;border-radius:99px;transition:width .4s}
+.stat{font-size:13px;margin-top:8px;opacity:.9;position:relative;z-index:1}
+h2{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:22px;margin:26px 2px 10px}
+.day{background:var(--card);border:1px solid var(--line);border-radius:18px;margin:12px 0;padding:14px 14px 6px}
+.day.exam{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 18%,transparent)}
+.dh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.dh b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-size:19px}
+.dh span{font-size:13px;color:var(--mute);white-space:nowrap}
+.note{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.tag{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:700;margin:2px 0 8px}
+.slot{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);cursor:pointer}
+.slot input{position:absolute;opacity:0;pointer-events:none}
+.ck{flex:none;width:26px;height:26px;border-radius:9px;border:2px solid var(--line);display:grid;place-items:center;margin-top:2px;color:transparent;font-weight:800;font-size:15px}
+.slot input:checked + .ck{background:var(--ok);border-color:var(--ok);color:#fff}
+.slot input:focus-visible + .ck{outline:3px solid var(--acc);outline-offset:2px}
+.slot:has(input:checked) .tx{opacity:.5;text-decoration:line-through}
+.tm{font-weight:700;font-size:15px}
+.tm em{font-style:normal;color:var(--mute);font-weight:500;margin-left:6px}
+.sj{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:500}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tk{font-size:13px;color:var(--mute)}
+.sum{display:grid;grid-template-columns:1fr auto;gap:2px 10px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.sum div{padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+.sum div:nth-last-child(-n+2){border-bottom:0}
+.sum .r{text-align:right;font-weight:700}
+.tip{background:color-mix(in srgb,#FFC93C 30%,var(--card));border-radius:16px;padding:14px;margin-top:14px;font-size:14px}
+.reset{margin:18px auto 0;display:block;background:none;border:1px solid var(--line);color:var(--mute);border-radius:99px;padding:8px 16px;font:inherit;font-size:13px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="hero">
+<small>Premier contrôle : Algo, mardi 20 à 10h</small>
+<div class="big" id="cd">J-7</div>
+<p>Un créneau après l’autre, tu vas tout verrouiller.</p>
+<div class="bar"><i id="pb"></i></div>
+<div class="stat" id="ps"></div>
+</div>
+
+<h2>Tes 7 jours de révisions</h2>
+<div id="days"></div>
+
+<h2>Semaine des contrôles</h2>
+<div id="exams"></div>
+
+<h2>Temps par matière</h2>
+<div class="sum" id="sum"></div>
+
+<div class="tip"><b>Ton trajet de 1h30</b> sert aussi : relis tes fiches dans le train, sans écran si tu peux. Chaque jour compte.</div>
+<button class="reset" id="rs">Tout décocher</button>
+</div>
+
+<script>
+var C={"Algo":"#2F5BFF","Graphes":"#7C4DFF","Math PSE":"#F5426C","Math ASN":"#FF8A3D","Archi":"#12B886","Machine":"#00A5CF","Elec":"#E5A400","Physique":"#8A9BB8","Anglais":"#E83E8C","Ethic":"#6B8E23","THLR":"#A0522D","Rappel":"#0E1A3A"};
+var L={"Machine":"Exam machine (C / systèmes)","Math PSE":"Math PSE","Math ASN":"Math ASN","Archi":"Archi 68000","Algo":"Algo (arbres, recherches)"};
+var D=[
+["Mar. 13","Retour 19h30",0,[["20:00","22:30","Algo","Arbres et Recherches 2 : cours + exos"]]],
+["Mer. 14","Retour 19h30",0,[["20:00","21:30","Algo","Arbres : exos types"],["21:30","22:30","Physique","Électrostatique + quantique : fiches"]]],
+["Jeu. 15","Retour 19h30",0,[["20:00","22:30","Math PSE","Probas et séries entières : cours + exos"]]],
+["Ven. 16","Cours finis à 11h : grosse journée",0,[["14:00","16:00","Math PSE","Exos + annales"],["16:15","18:15","Archi","Assembleur 68000 : instructions, adressage"],["20:00","21:30","Math ASN","Séries numériques : critères + exos"]]],
+["Sam. 17","Journée complète",0,[["09:30","12:30","Machine","C avancé + systèmes, pratique sur machine"],["14:30","16:00","Archi","Exos d’assembleur"],["16:15","17:45","Math ASN","Annales"]]],
+["Dim. 18","Journée complète",0,[["09:30","11:30","Machine","Systèmes, structures, performance"],["11:45","12:45","Elec","Transistors"],["14:30","16:30","Graphes","Cours de la semaine + exos"],["16:45","18:15","Anglais","Lecture et rédaction"]]],
+["Lun. 19","Pas de cours : dernière ligne droite",0,[["09:00","10:00","Elec","Transistors : exos"],["10:15","11:45","Graphes","Exos + algos à connaître"],["14:00","15:30","Ethic","Fiches, exemples à retenir"],["15:45","16:45","THLR","Langages rationnels"],["17:00","18:00","Rappel","Algo 30 min + Physique 30 min. Dodo tôt !"]]]
+];
+var E=[
+["Mar. 20","Algo 10h00 · Physique 13h00",1,[["20:00","21:30","Rappel","Math ASN + PSE puis Archi"]]],
+["Mer. 21","Math ASN 9h30 · PSE 11h45 · Archi 14h15",1,[["20:00","21:30","Rappel","Anglais, Ethic, Elec : relecture"]]],
+["Jeu. 22","Anglais 10h30 · Elec 12h30 · Ethic 14h00",1,[["20:00","21:30","Rappel","Exam machine + THLR"]]],
+["Ven. 23","Exam machine 10h00 · THLR 13h30",1,[]]
+];
+function mn(t){var a=t.split(":");return a[0]*60+ +a[1]}
+function fm(m){var h=Math.floor(m/60),r=m%60;return h+"h"+(r?String(r).padStart(2,"0"):"")}
+function fh(t){return t.replace(":","h")}
+var S={};try{S=JSON.parse(localStorage.getItem("s3plan")||"{}")}catch(e){}
+function save(){try{localStorage.setItem("s3plan",JSON.stringify(S))}catch(e){}}
+var tot=0,tm={},ids=[];
+function build(list,el,pre){
+ var h="";
+ list.forEach(function(d,i){
+  var sum=0,rows="";
+  d[3].forEach(function(s,j){
+   var du=mn(s[1])-mn(s[0]),id=pre+i+"_"+j;sum+=du;tot+=du;tm[s[2]]=(tm[s[2]]||0)+du;ids.push([id,du]);
+   rows+='<label class="slot"><input type="checkbox" data-id="'+id+'"'+(S[id]?" checked":"")+'><span class="ck">✓</span><span class="tx"><span class="tm">'+fh(s[0])+" – "+fh(s[1])+"<em>"+fm(du)+'</em></span><span class="sj"><i class="dot" style="background:'+C[s[2]]+'"></i>'+(L[s[2]]||s[2])+'</span><span class="tk">'+s[4]+"</span></span></label>";
+  });
+  h+='<section class="day'+(d[2]?" exam":"")+'"><div class="dh"><b>'+d[0]+"</b><span>"+(sum?fm(sum)+" de travail":"Jour de contrôle")+'</span></div>'+(d[2]?'<div class="tag">'+d[1]+"</div>":'<div class="note">'+d[1]+"</div>")+rows+"</section>";
+ });
+ el.innerHTML=h;
+}
+D.forEach(function(d){d[3].forEach(function(s){s[4]=s[3];})});
+E.forEach(function(d){d[3].forEach(function(s){s[4]=s[3];})});
+build(D,document.getElementById("days"),"d");
+build(E,document.getElementById("exams"),"e");
+var sh="";Object.keys(tm).forEach(function(k){sh+="<div><i class='dot' style='background:"+C[k]+";display:inline-block;margin-right:8px'></i>"+(L[k]||k)+"</div><div class='r'>"+fm(tm[k])+"</div>"});
+sh+="<div><b>Total</b></div><div class='r'>"+fm(tot)+"</div>";
+document.getElementById("sum").innerHTML=sh;
+function upd(){var d=0;ids.forEach(function(x){if(S[x[0]])d+=x[1]});
+ document.getElementById("pb").style.width=Math.round(d/tot*100)+"%";
+ document.getElementById("ps").textContent=fm(d)+" faites sur "+fm(tot)+" ("+Math.round(d/tot*100)+" %)"}
+document.addEventListener("change",function(e){var t=e.target;if(t.dataset&&t.dataset.id){S[t.dataset.id]=t.checked;save();upd()}});
+document.getElementById("rs").onclick=function(){S={};save();document.querySelectorAll("input[data-id]").forEach(function(i){i.checked=false});upd()};
+var n=Math.ceil((new Date(2026,9,20,10,0)-new Date())/864e5);
+document.getElementById("cd").textContent=n>0?"J-"+n:(n===0?"Jour J":"Courage !");
+upd();
+</script>
+</body>
+</html>

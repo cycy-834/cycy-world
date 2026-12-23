@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche complète : TP parsing (CSV + JSON)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f8;--surface:#fff;--ink:#12203a;--muted:#55657f;--line:#d5deea;
+  --teal:#0b8f7e;--teal-bg:#dff5f0;--amber:#b86e00;--amber-bg:#fdf0d5;--red:#c9363b;--red-bg:#fde6e6;--blue:#2f5fd0;--blue-bg:#e3ebfd;
+  --code-bg:#12203a;--code-ink:#e8eefc;--on:#fff;
+  --head:"Bricolage Grotesque",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1626;--surface:#16213a;--ink:#e8eefc;--muted:#9fb0cf;--line:#2a3a5c;
+    --teal:#3fd2bd;--teal-bg:#123a3a;--amber:#f2b64a;--amber-bg:#3a2d10;--red:#ff7a7f;--red-bg:#3d1a20;--blue:#8fb0ff;--blue-bg:#1c2c54;
+    --code-bg:#0a1120;--code-ink:#e8eefc;--on:#06122e;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1626;--surface:#16213a;--ink:#e8eefc;--muted:#9fb0cf;--line:#2a3a5c;
+  --teal:#3fd2bd;--teal-bg:#123a3a;--amber:#f2b64a;--amber-bg:#3a2d10;--red:#ff7a7f;--red-bg:#3d1a20;--blue:#8fb0ff;--blue-bg:#1c2c54;
+  --code-bg:#0a1120;--code-ink:#e8eefc;--on:#06122e;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+h1{font-size:clamp(30px,8vw,44px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:700;margin:40px 0 6px}
+h3{font-size:17px;font-weight:700;margin-bottom:4px}
+p{margin:6px 0}
+.sub{color:var(--muted);margin:0 0 12px}
+.pill{display:inline-block;background:var(--amber-bg);color:var(--amber);font-weight:600;border-radius:99px;padding:3px 12px;font-size:14px;margin-bottom:12px}
+code{font-family:var(--mono);font-size:.88em;background:var(--blue-bg);color:var(--blue);padding:1px 6px;border-radius:6px}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}
+.toc a{background:var(--surface);border:1px solid var(--line);border-radius:99px;padding:6px 14px;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid{display:grid;gap:12px}
+@media(min-width:620px){.grid.two{grid-template-columns:1fr 1fr}}
+.a{border-top:5px solid var(--amber)}.t{border-top:5px solid var(--teal)}
+ol.flow{list-style:none;margin:12px 0 0;padding:0}
+.flow li{display:flex;gap:14px;padding:0 0 14px;position:relative}
+.flow li:not(:last-child)::before{content:"";position:absolute;left:17px;top:36px;bottom:0;width:3px;background:var(--line)}
+.flow .n{flex:none;width:36px;height:36px;border-radius:50%;background:var(--teal);color:var(--on);display:grid;place-items:center;font:700 16px var(--head)}
+.flow .b{flex:1;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.flow .b span{display:block;color:var(--muted);font-size:15px}
+/* chars */
+.chars{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.g{text-align:center}
+.g .row{display:flex;gap:3px;justify-content:center}
+.g .row span{width:28px;height:36px;display:grid;place-items:center;font:600 16px var(--mono);border-radius:6px;background:var(--blue-bg);color:var(--blue)}
+.g .row span.sep{background:var(--amber-bg);color:var(--amber)}
+.g .row span.end{background:var(--red-bg);color:var(--red)}
+.g small{display:block;margin-top:4px;color:var(--muted);font-size:13px}
+.leg{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px;font-weight:600}
+.leg span{border-radius:8px;padding:2px 10px}
+/* code */
+pre{margin:10px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:12px;padding:12px 14px;overflow-x:auto;font:13px/1.55 var(--mono);white-space:pre}
+pre code{background:none;color:inherit;padding:0;font-size:inherit}
+ul.l{margin:8px 0;padding-left:20px}
+ul.l li{margin:3px 0}
+.ko{background:var(--red-bg);border-left:5px solid var(--red);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.ok{background:var(--teal-bg);border-left:5px solid var(--teal);border-radius:10px;padding:8px 12px;margin-top:8px;font-size:15px}
+.note{background:var(--amber-bg);border:1px solid var(--amber);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+.ex{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+.ex h3{font-size:19px}
+details{margin-top:12px;border:1px solid var(--teal);border-radius:12px;background:var(--teal-bg);overflow:hidden}
+summary{cursor:pointer;font-weight:700;padding:12px 14px;color:var(--teal);list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸ "}details[open] summary::before{content:"▾ "}
+details .in{padding:0 14px 14px}
+.chk{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--teal);margin-top:1px}
+.chk input:checked+span{text-decoration:line-through;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:10px}
+.bar div{height:100%;width:0;background:var(--teal);transition:width .3s}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<span class="pill">TP en condition d’examen · 20 % de la note</span>
+<h1>Tout savoir pour réussir le TP parsing</h1>
+<p class="sub" style="font-size:17px;margin-top:10px">Deux parties au programme : du CSV à parser à la main, et du JSON avec une bibliothèque fournie.</p>
+<div class="toc"><a href="#carte">Vue d’ensemble</a><a href="#base">Principes</a><a href="#csv">CSV à la main</a><a href="#json">JSON avec lib</a><a href="#exos">Exos corrigés</a><a href="#piege">Pièges</a><a href="#check">Checklist</a></div>
+
+<h2 id="carte">Vue d’ensemble</h2>
+<div class="grid two">
+  <div class="card a"><h3>Partie 1 · CSV à la main</h3><p>Tu écris toi-même la boucle qui découpe le texte : champs, lignes, conversion en entiers, mémoire.</p></div>
+  <div class="card t"><h3>Partie 2 · JSON avec lib</h3><p>La bibliothèque parse. Tu navigues dans l’arbre, tu vérifies les types, tu libères.</p></div>
+</div>
+<div class="note">L’examinateur évalue : comprendre le cours, s’appuyer dessus, et le mettre en pratique. Relis le CM et refais ses exemples : les fonctions de la lib JSON sont dedans, ne les invente pas.</div>
+
+<h2 id="base">Les principes de base du parsing</h2>
+<ol class="flow">
+  <li><div class="n">1</div><div class="b"><b>Avancer</b><span>Un index qui parcourt le texte, caractère par caractère.</span></div></li>
+  <li><div class="n">2</div><div class="b"><b>Reconnaître</b><span>Séparateur, fin de ligne, fin de texte : trois cas à distinguer.</span></div></li>
+  <li><div class="n">3</div><div class="b"><b>Extraire</b><span>Copier la tranche [début, fin[ dans un buffer alloué.</span></div></li>
+  <li><div class="n">4</div><div class="b"><b>Valider</b><span>Format correct ? Nombre bien formé ? Bon nombre de champs ?</span></div></li>
+  <li><div class="n">5</div><div class="b"><b>Libérer</b><span>Tout ce qui est alloué, aussi en cas d’erreur en cours de route.</span></div></li>
+</ol>
+
+<h2 id="csv">CSV à la main</h2>
+<p class="sub">Le texte <code>Ana,14,Paris\n</code> vu caractère par caractère :</p>
+<div class="chars">
+  <div class="g"><div class="row"><span>A</span><span>n</span><span>a</span></div><small>champ 1</small></div>
+  <div class="g"><div class="row"><span class="sep">,</span></div></div>
+  <div class="g"><div class="row"><span>1</span><span>4</span></div><small>champ 2</small></div>
+  <div class="g"><div class="row"><span class="sep">,</span></div></div>
+  <div class="g"><div class="row"><span>P</span><span>a</span><span>r</span><span>i</span><span>s</span></div><small>champ 3</small></div>
+  <div class="g"><div class="row"><span class="end">\n</span></div></div>
+</div>
+<div class="leg"><span style="background:var(--blue-bg);color:var(--blue)">contenu</span><span style="background:var(--amber-bg);color:var(--amber)">séparateur ,</span><span style="background:var(--red-bg);color:var(--red)">fin de ligne</span></div>
+
+<h3 style="margin-top:18px">Cas limites à tester à chaque fois</h3>
+<ul class="l">
+  <li><code>a,,c</code> : 3 champs, celui du milieu est vide.</li>
+  <li>Dernière ligne <b>sans</b> <code>\n</code> : <code>\0</code> ferme aussi le champ.</li>
+  <li><code>\r\n</code> : ignorer le <code>\r</code>.</li>
+  <li>Texte vide, ligne vide, nombre de colonnes incohérent.</li>
+  <li>Guillemets (<code>"a,b",c</code>) : seulement si le sujet le demande.</li>
+</ul>
+
+<h3 style="margin-top:14px">Les fonctions de string.h à connaître</h3>
+<p class="sub">Ici <code>string.h</code> est autorisé : ces fonctions font gagner un temps énorme.</p>
+<ul class="l">
+  <li><code>strlen(s)</code> : longueur sans le <code>\0</code> (donc <code>malloc(strlen(s) + 1)</code>).</li>
+  <li><code>strcspn(s, ",\n")</code> : nombre de caractères avant le premier séparateur. Parfait pour découper un champ ou une ligne.</li>
+  <li><code>strchr(s, ',')</code> : pointeur sur la première virgule, ou <code>NULL</code>.</li>
+  <li><code>memcpy(dst, src, n)</code> : copie <code>n</code> octets (n’ajoute pas le <code>\0</code>).</li>
+  <li><code>strcmp(a, b)</code> : 0 si les chaînes sont égales.</li>
+  <li><code>strtol(s, &amp;fin, 10)</code> (dans <code>stdlib.h</code>) : conversion en entier, <code>fin</code> pointe sur le premier caractère non lu.</li>
+</ul>
+<pre><code>#include &lt;stdlib.h&gt;
+#include &lt;string.h&gt;
+
+/* copie s[debut..fin[ dans un buffer alloue */
+char *copier(const char *s, size_t debut, size_t fin)
+{
+    char *res = malloc(fin - debut + 1);
+    if (res == NULL)
+    {
+        return NULL;
+    }
+    memcpy(res, s + debut, fin - debut);
+    res[fin - debut] = '\0';
+    return res;
+}</code></pre>
+
+<h2 id="json">JSON avec la bibliothèque</h2>
+<ol class="flow">
+  <li><div class="n">1</div><div class="b"><b>Parser</b><span><code>racine = cJSON_Parse(txt)</code> puis test <code>NULL</code></span></div></li>
+  <li><div class="n">2</div><div class="b"><b>Naviguer</b><span>Objet : <code>GetObjectItem(o, "clé")</code>. Tableau : <code>ArrayForEach</code>.</span></div></li>
+  <li><div class="n">3</div><div class="b"><b>Vérifier le type</b><span><code>IsString</code>, <code>IsNumber</code>, <code>IsArray</code>, <code>IsTrue</code> avant toute lecture.</span></div></li>
+  <li><div class="n">4</div><div class="b"><b>Libérer</b><span>Un seul <code>cJSON_Delete(racine)</code> libère tout l’arbre.</span></div></li>
+</ol>
+<div class="ko"><b>Interdit.</b> <code>free</code> sur <code>valuestring</code> (il appartient à l’arbre), ou lire une chaîne après le <code>Delete</code> (copie-la avant).</div>
+<div class="note">Les noms ci-dessus sont ceux de cJSON. Si la lib du CM est autre (json-c, jansson…), le schéma est identique : seuls les noms changent.</div>
+
+<h2 id="exos">Exos types examen</h2>
+
+<div class="ex"><h3>Exo 1 · Convertir une chaîne en entier</h3>
+<p>Écris <code>int parse_int(const char *s, int *out)</code> : renvoie 0 et écrit la valeur si <code>s</code> est un entier valide (signe <code>-</code> accepté), sinon -1. Tu peux utiliser <code>strtol</code> : attention, elle ne signale pas seule une chaîne vide ni un dépassement.</p>
+<details><summary>Voir la correction</summary><div class="in">
+<p><b>Avec strtol (recommandé) :</b></p>
+<pre><code>#include &lt;errno.h&gt;
+#include &lt;limits.h&gt;
+#include &lt;stdlib.h&gt;
+
+int parse_int(const char *s, int *out)
+{
+    char *fin = NULL;
+    errno = 0;
+    long v = strtol(s, &amp;fin, 10);
+
+    if (fin == s || *fin != '\0')
+    {
+        return -1; /* rien lu, ou caractere parasite */
+    }
+    if (errno != 0 || v &lt; INT_MIN || v &gt; INT_MAX)
+    {
+        return -1; /* depassement */
+    }
+    *out = (int)v;
+    return 0;
+}</code></pre>
+<p style="margin-top:12px"><b>Version à la main</b> (si <code>strtol</code> est interdite) :</p>
+<pre><code>int parse_int(const char *s, int *out)
+{
+    size_t i = 0;
+    int signe = 1;
+
+    if (s[0] == '-')
+    {
+        signe = -1;
+        i = 1;
+    }
+    if (s[i] == '\0')
+    {
+        return -1; /* vide ou juste "-" */
+    }
+
+    int res = 0;
+    while (s[i] != '\0')
+    {
+        if (s[i] &lt; '0' || s[i] &gt; '9')
+        {
+            return -1;
+        }
+        res = res * 10 + (s[i] - '0');
+        i++;
+    }
+    *out = signe * res;
+    return 0;
+}</code></pre>
+<div class="ok">À retenir : avec <code>strtol</code>, on teste <code>fin == s</code> (rien lu), <code>*fin != '\0'</code> (reste parasite) et le dépassement.</div><div class="ok">Dans la version à la main, on teste chaque caractère, et la chaîne vide est une erreur. Teste <code>"42"</code>, <code>"-7"</code>, <code>""</code>, <code>"-"</code>, <code>"4a"</code>.</div></div></details></div>
+
+<div class="ex"><h3>Exo 2 · Découper une ligne CSV</h3>
+<p>Écris <code>char **csv_split(const char *ligne, size_t *count)</code> : tableau de champs alloués (<code>a,,c</code> donne 3 champs), arrêt à <code>\n</code>, <code>\r</code> ou <code>\0</code>. Écris aussi <code>csv_free</code>. Rien ne doit fuir, même si un <code>malloc</code> échoue.</p>
+<details><summary>Voir la correction</summary><div class="in">
+<pre><code>void csv_free(char **champs, size_t n)
+{
+    for (size_t i = 0; i &lt; n; i++)
+    {
+        free(champs[i]); /* free(NULL) est permis */
+    }
+    free(champs);
+}
+
+char **csv_split(const char *ligne, size_t *count)
+{
+    /* 1. compter les champs : 1 + nombre de virgules */
+    size_t len = strcspn(ligne, "\r\n");
+    size_t n = 1;
+    for (size_t i = 0; i &lt; len; i++)
+    {
+        if (ligne[i] == ',')
+        {
+            n++;
+        }
+    }
+
+    /* 2. calloc : tout est NULL, csv_free est sur */
+    char **champs = calloc(n, sizeof(char *));
+    if (champs == NULL)
+    {
+        return NULL;
+    }
+
+    /* 3. extraire chaque champ */
+    size_t debut = 0;
+    for (size_t k = 0; k &lt; n; k++)
+    {
+        size_t fin = debut + strcspn(ligne + debut, ",\r\n");
+        champs[k] = copier(ligne, debut, fin);
+        if (champs[k] == NULL)
+        {
+            csv_free(champs, n);
+            return NULL;
+        }
+        debut = fin + 1;
+    }
+    *count = n;
+    return champs;
+}</code></pre>
+<div class="ok">À retenir : <code>calloc</code> met les pointeurs à NULL, donc le nettoyage en cas d’erreur est trivial. Compter d’abord, allouer ensuite, remplir à la fin.</div></div></details></div>
+
+<div class="ex"><h3>Exo 3 · Combiner : somme d’une colonne</h3>
+<p>Le texte CSV est <code>"nom,note\nAna,14\nBob,x\nEve,9\n"</code>. Écris <code>int somme_notes(const char *txt)</code> : saute la première ligne (en-tête), additionne la 2<sup>e</sup> colonne des lignes valides, ignore les lignes invalides. Utilise <code>csv_split</code> et <code>parse_int</code>. Résultat attendu : 23.</p>
+<details><summary>Voir la correction</summary><div class="in">
+<pre><code>int somme_notes(const char *txt)
+{
+    int somme = 0;
+    int premiere = 1;
+    size_t debut = 0;
+
+    while (txt[debut] != '\0')
+    {
+        /* trouver la fin de la ligne */
+        size_t fin = debut + strcspn(txt + debut, "\n");
+
+        if (premiere == 1)
+        {
+            premiere = 0; /* en-tete : on saute */
+        }
+        else if (fin &gt; debut)
+        {
+            char *ligne = copier(txt, debut, fin);
+            if (ligne != NULL)
+            {
+                size_t nb = 0;
+                char **champs = csv_split(ligne, &amp;nb);
+                if (champs != NULL)
+                {
+                    int note = 0;
+                    if (nb == 2 &amp;&amp; parse_int(champs[1], &amp;note) == 0)
+                    {
+                        somme += note;
+                    }
+                    csv_free(champs, nb);
+                }
+                free(ligne);
+            }
+        }
+
+        if (txt[fin] == '\n')
+        {
+            debut = fin + 1;
+        }
+        else
+        {
+            debut = fin; /* fin du texte */
+        }
+    }
+    return somme;
+}</code></pre>
+<div class="ok">À retenir : une boucle par ligne, puis les briques déjà écrites. Chaque allocation a son <code>free</code>, même quand la ligne est invalide.</div></div></details></div>
+
+<div class="ex"><h3>Exo 4 · JSON : somme des notes valides</h3>
+<p>Même idée avec <code>{"eleves":[{"nom":"Ana","note":14},{"nom":"Bob"},{"nom":"Eve","note":"9"}]}</code>. Écris <code>int somme_json(const cJSON *racine, int *somme)</code> : -1 si <code>eleves</code> n’est pas un tableau, sinon 0. Seules les notes de type nombre comptent (ici : 14).</p>
+<details><summary>Voir la correction</summary><div class="in">
+<pre><code>int somme_json(const cJSON *racine, int *somme)
+{
+    cJSON *eleves = cJSON_GetObjectItem(racine, "eleves");
+    if (!cJSON_IsArray(eleves))
+    {
+        return -1;
+    }
+
+    *somme = 0;
+    cJSON *e = NULL;
+    cJSON_ArrayForEach(e, eleves)
+    {
+        cJSON *note = cJSON_GetObjectItem(e, "note");
+        if (cJSON_IsNumber(note))
+        {
+            *somme += note-&gt;valueint;
+        }
+    }
+    return 0;
+}
+/* main : parse, test NULL, somme_json, cJSON_Delete(racine) */</code></pre>
+<div class="ok">À retenir : une clé absente donne <code>NULL</code> et <code>"9"</code> est une chaîne, pas un nombre : <code>IsNumber</code> filtre les deux cas sans planter.</div></div></details></div>
+
+<h2 id="piege">Pièges qui coûtent des points</h2>
+<div class="grid">
+  <div class="ko"><b>Pas de <code>\0</code></b> en fin de champ copié, ou <code>malloc(strlen(s))</code> au lieu de <code>strlen(s) + 1</code>.</div>
+  <div class="ko"><b>Dernière ligne oubliée</b> parce que le texte ne finit pas par <code>\n</code>.</div>
+  <div class="ko"><b>Fuite sur chemin d’erreur</b> : un <code>return</code> au milieu sans libérer ce qui est déjà alloué.</div>
+  <div class="ko"><b>Parse JSON sans test NULL</b>, ou lecture sans test de type.</div>
+  <div class="ko"><b><code>free</code> d’une chaîne de l’arbre JSON</b>, ou lecture après <code>Delete</code>.</div>
+  <div class="ko"><b>Pas d’en-tête / ligne vide</b> gérés : lis bien l’énoncé.</div>
+</div>
+
+<h2>Stratégie pendant l’exam</h2>
+<ol class="flow">
+  <li><div class="n">1</div><div class="b"><b>Lire tout le sujet</b><span>Repère ce qui est autorisé (ici <code>string.h</code> oui) et les cas d’erreur demandés.</span></div></li>
+  <li><div class="n">2</div><div class="b"><b>Petites briques</b><span>Une fonction = un rôle. Compile et teste après chacune (<code>-Wall -Wextra -Werror</code>).</span></div></li>
+  <li><div class="n">3</div><div class="b"><b>Cas limites</b><span>Vide, champ vide, dernière ligne, mauvais type.</span></div></li>
+  <li><div class="n">4</div><div class="b"><b>Valgrind + relecture</b><span>Garde 10 minutes pour ça.</span></div></li>
+</ol>
+
+<h2 id="check">Checklist avant l’exam</h2>
+<p class="sub" id="prog">0 / 7 validés</p>
+<div class="bar"><div id="fill"></div></div>
+<ul class="chk" id="chk">
+  <li><label><input type="checkbox"><span>Je connais <code>strlen</code>, <code>strcspn</code>, <code>memcpy</code>, <code>strtol</code> et je sais écrire <code>copier</code> et <code>parse_int</code>.</span></label></li>
+  <li><label><input type="checkbox"><span>Je sais découper une ligne CSV en champs alloués et tout libérer.</span></label></li>
+  <li><label><input type="checkbox"><span>Je gère : champ vide, dernière ligne sans \n, \r\n, texte vide.</span></label></li>
+  <li><label><input type="checkbox"><span>Je sais parser un JSON : parse, test NULL, types, Delete.</span></label></li>
+  <li><label><input type="checkbox"><span>Je connais les fonctions exactes de la lib du CM.</span></label></li>
+  <li><label><input type="checkbox"><span>Je sais compiler avec la lib (Makefile ou CMake) et lancer Valgrind.</span></label></li>
+  <li><label><input type="checkbox"><span>J’ai refait les exos 1 à 4 sans regarder la correction.</span></label></li>
+</ul>
+
+</main>
+<script>
+(function(){
+  var boxes=document.querySelectorAll('#chk input');
+  var key='fiche-complete-parsing';
+  var saved=[];
+  try{ saved=JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){ saved=[]; }
+  function update(){
+    var done=0,state=[];
+    for(var i=0;i<boxes.length;i++){
+      state.push(boxes[i].checked);
+      if(boxes[i].checked){ done++; }
+    }
+    document.getElementById('prog').textContent=done+' / '+boxes.length+' validés';
+    document.getElementById('fill').style.width=(done*100/boxes.length)+'%';
+    try{ localStorage.setItem(key,JSON.stringify(state)); }catch(e){}
+  }
+  for(var i=0;i<boxes.length;i++){
+    if(saved[i]===true){ boxes[i].checked=true; }
+    boxes[i].addEventListener('change',update);
+  }
+  update();
+})();
+</script>
+</body>
+</html>

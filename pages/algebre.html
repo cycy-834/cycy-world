@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>TD Algèbre linéaire – Partie II</title>
+<link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--out:#e9e4dc;--paper:#fff;--ink:#1d2433;--line:#cfd8e3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--out:#1b1b1f}}
+:root[data-theme="dark"]{--out:#1b1b1f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--out)}
+.s{max-width:760px;margin:0 auto;background:var(--paper);color:var(--ink);font-family:'Patrick Hand','Segoe Print',cursive;font-size:19px;line-height:32px;padding:16px 14px 40px 62px;position:relative;background-image:repeating-linear-gradient(transparent 0 31px,var(--line) 31px 32px);background-color:var(--paper);overflow-x:hidden}
+.s:before{content:"";position:absolute;left:46px;top:0;bottom:0;width:2px;background:#d32f2f}
+h1{font-weight:400;font-size:26px;text-align:center;margin:0}
+h1 span{background:#e8e4fa;padding:0 12px;border-radius:12px}
+h2{font-weight:400;font-size:22px;margin:32px 0 0;text-decoration:underline}
+.t{text-decoration:underline;font-size:21px;margin-top:32px}
+.c{color:#c62828;font-size:20px}
+.g{color:#2e7d32}.b{color:#1565c0}.r{color:#c62828}.p{color:#d6336c}
+.n{font-size:17px;line-height:20px}
+.box{padding:6px 12px;margin:10px 0;border:1.5px solid;line-height:30px}
+.m{background:#e3f1e3;border-color:#2e7d32}
+.d{background:#f6e4e4;border-color:#b23b3b}
+.y{background:#fff8e1;border-color:#f5c518}
+.l{display:block;margin:0}
+.mt{display:inline-table;vertical-align:middle;border-left:2px solid var(--ink);border-right:2px solid var(--ink);border-radius:12px;margin:0 3px;line-height:24px;font-size:18px}
+.mt td{padding:0 7px;text-align:center}
+.sc{overflow-x:auto;max-width:100%}
+</style></head><body><div class="s" id="s">
+
+<h1><span>TD : Algèbre linéaire — Partie II</span></h1>
+<div class="n g">(Projecteurs + Endomorphismes diagonalisables, à recopier à la main)</div>
+
+<h2>Rappel :</h2>
+<div class="box d">
+Projecteur : p ∈ L(E) tel que p∘p = p<br>
+Alors <b>E = Ker(p) ⊕ Im(p)</b> et si w = u + v (u ∈ Ker p, v ∈ Im p) : <b>p(w) = v</b>
+</div>
+<div class="box d">
+Vecteur propre : u ≠ 0<sub>E</sub> tel que f(u) = λu &nbsp; (λ valeur propre)<br>
+Sous-espace propre : E<sub>λ</sub> = Ker(A − λI)<br>
+A diagonalisable ⇔ il existe une base de vecteurs propres ⇔ A = P D P⁻¹
+</div>
+<div class="box m">
+<u>Méthode</u> · Diagonaliser A : ① det(A − λI) = 0 → valeurs propres &nbsp; ② Ker(A − λI) pour chaque λ → bases &nbsp; ③ ∑ dim E<sub>λ</sub> = n ? &nbsp; ④ P = vecteurs propres en colonnes, D = λ dans <u>le même ordre</u>
+</div>
+<div class="box y">
+Formules : X = P X′ &nbsp; (P : passage de B vers B′) &nbsp;|&nbsp; A′ = P⁻¹ A P &nbsp;|&nbsp; Aⁿ = P Dⁿ P⁻¹
+</div>
+
+<div class="t">Exercice 3.15 :</div>
+E = R², F = {(x,y) ∈ E, x − 2y = 0}, G = {(x,y) ∈ E, x − y = 0}
+
+<div><span class="c">①</span> <u>Base de F</u> :<br>
+u = (x,y) ∈ F ⇔ x = 2y ⇔ u = y(2,1)<br>
+Donc F = Vect((2,1)), <b>B₁ = ((2,1))</b> <span class="n g">← famille d’un seul vecteur non nul : libre et génératrice</span><br>
+<u>Base de G</u> : x = y ⇒ u = y(1,1) donc G = Vect((1,1)), <b>B₂ = ((1,1))</b></div>
+
+<div><span class="c">②</span> Montrer que E = F ⊕ G
+<div class="box m"><u>méthode</u> · F ⊕ G = E ⇔ F ∩ G = {0<sub>E</sub>} et dim F + dim G = dim E</div>
+• Soit u = (x,y) ∈ F ∩ G fixé ⇒ x = 2y et x = y ⇒ y = 0 puis x = 0<br>
+&nbsp;&nbsp;Donc F ∩ G ⊂ {0<sub>E</sub>}, et {0<sub>E</sub>} ⊂ F ∩ G car F, G sev <span class="n g">(1ʳᵉ inclusion)</span><br>
+• dim F + dim G = 1 + 1 = 2 = dim R² <br>
+<b>Donc E = F ⊕ G.</b></div>
+
+<div><span class="c">③</span> p ∈ L(E) puis p∘p = p<br>
+Soient (w,w′) ∈ E², λ ∈ R. On écrit w = u + v et w′ = u′ + v′ avec (u,u′) ∈ F², (v,v′) ∈ G².<br>
+λw + w′ = (λu + u′) + (λv + v′) &nbsp; avec λu + u′ ∈ F et λv + v′ ∈ G <span class="n g">car F, G sev</span><br>
+<span class="n r">unicité de la décomposition</span> ⇒ p(λw + w′) = λv + v′ = λp(w) + p(w′) <b>donc p ∈ L(E)</b><br>
+p(w) = v ∈ G et v = 0 + v est la décomposition de v ⇒ p(v) = v<br>
+Donc p(p(w)) = p(v) = v = p(w) <b>donc p∘p = p</b></div>
+
+<div><span class="c">④</span> w ∈ F : w = w + 0 ⇒ <b>p(w) = 0</b> &nbsp;|&nbsp; w ∈ G : w = 0 + w ⇒ <b>p(w) = w</b><br>
+<b>Ker(p) = F</b> et <b>Im(p) = G</b> <span class="n b">(Im p = ensemble des vecteurs laissés fixes)</span></div>
+
+<div><span class="c">⑤</span> B′ = ((2,1),(1,1)) : p(2,1) = 0 = 0·ε₁′ + 0·ε₂′ &nbsp; p(1,1) = (1,1) = 0·ε₁′ + 1·ε₂′<br>
+<b>Mat<sub>B′</sub>(p) = D = {{0 0;0 1}}</b> <span class="n p">← colonne nulle = noyau, colonne non nulle = image</span></div>
+
+<div><span class="c">⑥</span> P = {{2 1;1 1}} <span class="n g">(colonnes = vecteurs de B′ écrits dans B)</span><br>
+Calcul de P⁻¹ : &nbsp; x = 2a + b, y = a + b &nbsp; ⇔ &nbsp; a = x − y, b = −x + 2y &nbsp; <span class="n p">(!) à mettre dans l’ordre</span><br>
+P⁻¹ = {{1 -1;-1 2}}<br>
+A = P D P⁻¹ = {{2 1;1 1}}{{0 0;0 1}}{{1 -1;-1 2}} = {{0 1;0 1}}{{1 -1;-1 2}} = <b>{{-1 2;-1 2}}</b><br>
+<span class="n g">Vérif : A² = {{-1 2;-1 2}} = A ✓ et A(2,1) = (0,0) ✓</span></div>
+
+<div><span class="c">⑦</span> <i>(autonomie)</i> R³, F : x − 2y + z = 0, G = Vect((1,2,2))<br>
+Base de F : (2,1,0), (−1,0,1) &nbsp; et (1,2,2) ∉ F car 1 − 4 + 2 = −1 ≠ 0 ⇒ B′ base de R³, E = F ⊕ G<br>
+Mat<sub>B′</sub>(p) = diag(0,0,1) &nbsp;|&nbsp; p(x,y,z) = (−x + 2y − z)(1,2,2) donc A = {{-1 2 -1;-2 4 -2;-2 4 -2}} <span class="n g">trace = 1 = rang ✓</span></div>
+
+<div class="t">Exercice 3.16 :</div>
+p ∈ L(E) tel que p∘p = p
+<div><span class="c">①</span> p(w − p(w)) = p(w) − p∘p(w) = p(w) − p(w) = 0 ⇒ <b>w − p(w) ∈ Ker(p)</b></div>
+<div><span class="c">②</span> <u>Somme</u> : w = (w − p(w)) + p(w) avec w − p(w) ∈ Ker p et p(w) ∈ Im p<br>
+<u>Intersection</u> : soit w ∈ Ker p ∩ Im p fixé. w = p(a) ⇒ p(w) = p∘p(a) = p(a) = w. Or p(w) = 0 donc <b>w = 0</b><br>
+Donc <b>E = Ker(p) ⊕ Im(p)</b></div>
+<div><span class="c">③</span> w ∈ Ker p ⇒ p(w) = 0 &nbsp;|&nbsp; w ∈ Im p ⇒ p(w) = w <span class="n g">(calcul du ②)</span></div>
+<div><span class="c">④</span> w = u + v ⇒ p(w) = p(u) + p(v) = 0 + v = v. <b>p projette sur Im p parallèlement à Ker p.</b></div>
+<div><span class="c">⑤</span> q∘q = (id − p)∘(id − p) = id − 2p + p∘p = id − p = q <b>donc q projecteur</b><br>
+q(w) = 0 ⇔ w = p(w) ⇔ w ∈ Im p &nbsp; ⇒ <b>Ker q = Im p</b> et <b>Im q = Ker p</b></div>
+<div><span class="c">⑥</span> Base (base de Ker p, base de Im p) : Mat(p) = diag(0,…,0,1,…,1) et Mat(q) = diag(1,…,1,0,…,0)</div>
+
+<div class="t">Exercice 3.17 :</div>
+A₁ = {{3 -6;1 -2}}
+<div class="box m"><u>méthode</u> · ① A² = A ? &nbsp; ② Ker : système AX = 0 &nbsp; Im : Vect des colonnes (on enlève les colonnes redondantes) &nbsp; ③ concaténer les bases</div>
+<div><span class="c">①</span> A₁² = {{3 -6;1 -2}}{{3 -6;1 -2}} = {{9-6 -18+12;3-2 -6+4}} = {{3 -6;1 -2}} = A₁ <b>donc p₁ projecteur</b></div>
+<div><span class="c">②</span> (x,y) ∈ Ker p ⇔ 3x − 6y = 0 (et x − 2y = 0) ⇔ x = 2y ⇒ Ker p₁ = Vect((2,1))<br>
+Im p₁ = Vect((3,1),(−6,−2)) = Vect((3,1)) <span class="n g">car (−6,−2) = −2(3,1)</span></div>
+<div><span class="c">③</span> B = ((2,1),(3,1)) : <b>Mat<sub>B</sub>(p) = {{0 0;0 1}}</b> &nbsp; <b>Mat<sub>B</sub>(q) = {{1 0;0 0}}</b> <span class="n b">trace A₁ = 1 = dim Im ✓</span></div>
+<div class="n g">A₂ (autonomie) : A₂² = A₂ ✓ · Ker : x + y + z = 0, base (1,−1,0),(1,0,−1) · Im = Vect((−2,2,1)) · Mat(p) = diag(0,0,1), Mat(q) = diag(1,1,0)<br>
+A₃ (autonomie) : A₃² = A₃ ✓ · Ker = Vect((1,1,1)) · Im : base (0,−1,−1),(1,2,1) <span class="b">(C₃ = −(C₁ + C₂))</span> · B = ((1,1,1),(0,−1,−1),(1,2,1)) : Mat(p) = diag(0,1,1), Mat(q) = diag(1,0,0)</div>
+
+<div class="t">Exercice 4.18 :</div>
+B = ((1,0),(0,1)), B′ = ((2,1),(1,2)), M = {{3 -2;2 -2}}
+<div><span class="c">①a</span> f(2,1) = (3×2 − 2×1 , 2×2 − 2×1) = (4,2) = <b>2</b>·(2,1) &nbsp; f(1,2) = (3 − 4 , 2 − 4) = (−1,−2) = <b>−1</b>·(1,2)<br>
+<b>D = {{2 0;0 -1}}</b> <span class="n p">← 1ᵉʳ vecteur étiré ×2, 2ᵉ retourné</span></div>
+<div class="sc"><svg viewBox="0 0 300 120" width="300" height="120" style="max-width:100%"><g stroke="#1d2433" fill="none" stroke-width="1.5"><path d="M20 100H290M30 110V10"/><path stroke="#1565c0" d="M30 100L70 80M30 100L50 60"/><path stroke="#2e7d32" d="M30 100L110 60M30 100L-10 140" stroke-dasharray="4 3"/></g><g font-size="13" fill="#1565c0"><text x="72" y="82">ε₁′</text><text x="52" y="58">ε₂′</text></g><g font-size="13" fill="#2e7d32"><text x="112" y="62">f(ε₁′) = 2ε₁′</text><text x="36" y="26">f(ε₂′) = −ε₂′ (sens opposé)</text></g></svg></div>
+<div><span class="c">①b</span> P = {{2 1;1 2}}, P⁻¹ = <sup>1</sup>⁄<sub>3</sub>{{2 -1;-1 2}} <span class="n r">(det P = 4 − 1 = 3)</span> &nbsp; ⇒ <b>M = P D P⁻¹</b></div>
+<div><span class="c">①c</span> u = (3,3) = a(2,1) + b(1,2) ⇔ 2a + b = 3 et a + 2b = 3 ⇔ a = b = 1 ⇒ u = (1,1)<sub>B′</sub><br>
+f(u) = (2,−1)<sub>B′</sub> = 2(2,1) − (1,2) = (3,0) &nbsp; f²(u) = (4,1)<sub>B′</sub> = (9,6) &nbsp; f³(u) = (8,−1)<sub>B′</sub> = (15,6)<br>
+<span class="n g">dans la base propre on multiplie chaque coordonnée par λ à chaque étape ; vérif : M(3,3) = (3,0) ✓</span></div>
+<div><span class="c">②a</span> X<sub>n+1</sub> = M X<sub>n</sub> donc u<sub>n+1</sub> = f(u<sub>n</sub>). u₀ = (2,1) : (2,1), (4,2), (8,4) … &nbsp; u₀ = (1,2) : (1,2), (−1,−2), (1,2) …</div>
+<div><span class="c">②b</span> X<sub>n+1</sub> = M X<sub>n</sub> ⇔ P X′<sub>n+1</sub> = P D X′<sub>n</sub> ⇔ <b>X′<sub>n+1</sub> = D X′<sub>n</sub></b></div>
+<div><span class="c">②c</span> X′<sub>n</sub> = Dⁿ X′₀ = {{2ⁿ x′₀;(-1)ⁿ y′₀}} avec X′₀ = P⁻¹X₀ = <sup>1</sup>⁄<sub>3</sub>{{2x₀ - y₀;-x₀ + 2y₀}}<br>
+<b>u<sub>n</sub> = <sup>2x₀ − y₀</sup>⁄<sub>3</sub> · 2ⁿ (2,1) + <sup>−x₀ + 2y₀</sup>⁄<sub>3</sub> · (−1)ⁿ (1,2)</b></div>
+<div><span class="c">②d</span> f(0,0) = (0,0) ⇒ équilibre. <b>Instable</b> : |2| > 1 donc 2ⁿ → +∞ dès que 2x₀ − y₀ ≠ 0. <span class="n b">règle : toutes les |λ| < 1 ⇒ stable</span></div>
+
+<div class="t">Exercice 4.19 :</div>
+A₁ = {{-1 -2 -2;-3 -1 -3;3 2 4}}
+<div class="box m"><u>méthode</u> · det(A − λI) : on fait des opérations pour <u>faire apparaître un facteur (… − λ)</u></div>
+det(A₁ − λI) = {{-1-λ -2 -2;-3 -1-λ -3;3 2 4-λ}} <span class="n g">L₂ ← L₂ + L₃</span><br>
+= {{-1-λ -2 -2;0 1-λ 1-λ;3 2 4-λ}} = (1 − λ){{-1-λ -2 -2;0 1 1;3 2 4-λ}} <span class="n g">C₃ ← C₃ − C₂</span><br>
+= (1 − λ){{-1-λ -2 0;0 1 0;3 2 2-λ}} = (1 − λ)(2 − λ)(−1 − λ) <span class="n b">(1 colonne ne contient que (2 − λ), puis triangulaire)</span><br>
+Valeurs propres : <b>1, 2, −1</b> distinctes ⇒ A₁ diagonalisable <span class="n r">3 valeurs propres distinctes dans R³</span><br>
+<u>λ = 1</u> : (A − I)X = 0 ⇔ x + y + z = 0 et 3x + 2y + 3z = 0 ⇒ y = 0, x = −z ⇒ v₁ = (1,0,−1)<br>
+<u>λ = 2</u> : −3x − 2y − 2z = 0, x + y + z = 0 ⇒ x = 0, y = −z ⇒ v₂ = (0,1,−1)<br>
+<u>λ = −1</u> : −2y − 2z = 0, −3x − 3z = 0 ⇒ y = z = −x ⇒ v₃ = (1,1,−1)<br>
+<b>P = {{1 0 1;0 1 1;-1 -1 -1}}, D = {{1 0 0;0 2 0;0 0 -1}}</b> <span class="n g">vérif : A₁v₂ = (0,2,−2) = 2v₂ ✓</span><br>
+<div class="n r">A₂ : det(A₂ − λI) = (1 + λ)²(1 − λ). A₂ + I = {{0 4 2;1 0 -1;0 4 2}} est de rang 2 ⇒ dim E₋₁ = 1 < 2 ⇒ <b>non diagonalisable</b></div>
+<div class="n g">A₃ : valeurs propres 1 et −1 (double). A₃ + I a 3 lignes égales (1 1 −1)·2 ⇒ rang 1 ⇒ dim E₋₁ = 2 ✓ ⇒ <b>diagonalisable</b> · v₁ = (1,1,1) pour 1 ; (1,−1,0), (1,0,1) pour −1 · D = diag(1,−1,−1)</div>
+<div class="n b">B₁ à B₄ (autonomie) : même méthode. Contrôle : somme des λ = trace, produit des λ = det.</div>
+
+<div class="t">Exercice 4.20 :</div>
+p(x,y) = ½(x + y, x + y)
+<div><span class="c">①</span> p(1,0) = (½,½), p(0,1) = (½,½) ⇒ <b>A = {{1/2 1/2;1/2 1/2}}</b></div>
+<div><span class="c">②</span> A² = {{1/4+1/4 1/4+1/4;1/4+1/4 1/4+1/4}} = A ⇒ projecteur donc valeurs propres 0 et 1<br>
+λ = 0 : x + y = 0 ⇒ (1,−1) &nbsp; λ = 1 : −½x + ½y = 0 ⇒ x = y ⇒ (1,1)<br>
+2 valeurs propres distinctes dans R² ⇒ diagonalisable. <b>P = {{1 1;-1 1}}, D = {{0 0;0 1}}</b></div>
+<div class="sc"><svg viewBox="0 0 300 130" width="300" height="130" style="max-width:100%"><g stroke="#1d2433" fill="none" stroke-width="1.3"><path d="M10 65H290M150 5V125"/><path stroke="#1565c0" d="M150 65L190 65M150 65L150 25"/><path stroke="#2e7d32" d="M150 65L190 25M150 65L190 105"/><path stroke="#d6336c" stroke-dasharray="4 3" d="M110 105L190 25"/></g><g font-size="13"><text x="192" y="68" fill="#1565c0">e₁</text><text x="154" y="22" fill="#1565c0">e₂</text><text x="192" y="25" fill="#2e7d32">(1,1) = p(1,1)</text><text x="192" y="110" fill="#2e7d32">(1,−1) → (0,0)</text><text x="40" y="115" fill="#d6336c">droite y = x (image)</text></g></svg></div>
+<div><span class="c">③</span> <span class="n g">schéma ci-dessus : projection orthogonale sur y = x</span></div>
+<div><span class="c">④</span> D : colonne nulle ↔ (1,−1) ⇒ <b>Ker p = Vect((1,−1))</b> &nbsp; colonne non nulle ↔ (1,1) ⇒ <b>Im p = Vect((1,1))</b></div>
+<div><span class="c">⑤</span> (2,2) = 2(1,1) = (0,2)<sub>B′</sub>. On cherche (a,b)<sub>B′</sub> tel que D(a,b) = (0,b) = (0,2) ⇒ b = 2, a libre<br>
+Antécédents : <b>{a(1,−1) + 2(1,1), a ∈ R} = {(a+2, 2−a), a ∈ R}</b> <span class="n b">= droite x + y = 4</span></div>
+
+<div class="t">Exercice 4.21 : <span class="n g">(autonomie) f(aX + b) = ((a+b)/2)(X + 1)</span></div>
+<div><span class="c">①</span> f(1) = ½X + ½, f(X) = ½X + ½ ⇒ base (1,X) : <b>A = {{1/2 1/2;1/2 1/2}}</b> <span class="n p">même matrice que 4.20 !</span></div>
+<div><span class="c">②</span> D = diag(0,1) : λ = 0 ↔ (1,−1) ↔ <b>1 − X</b> &nbsp; λ = 1 ↔ (1,1) ↔ <b>1 + X</b></div>
+<div><span class="c">③</span> Ker f = Vect(1 − X) &nbsp; Im f = Vect(1 + X)</div>
+<div><span class="c">④</span> 3X + 4 non colinéaire à X + 1 ⇒ 3X + 4 ∉ Im f ⇒ <b>S = ∅</b> <span class="n r">(!) toujours vérifier que le vecteur est dans l’image</span></div>
+
+<div class="t">Exercice 4.22 ⋆ :</div>
+<div><span class="c">①</span> Ordre (A,B,C,D,O). Colonne = d’où on part. <span class="n g">chaque colonne somme à 1</span><br>
+<b>A = </b>{{0 1/3 0 1/3 1/4;1/3 0 1/3 0 1/4;0 1/3 0 1/3 1/4;1/3 0 1/3 0 1/4;1/3 1/3 1/3 1/3 0}}</div>
+<div><span class="c">②a</span> x′ₙ = ¼(P(Aₙ) + P(Bₙ) + P(Cₙ) + P(Dₙ) + P(Oₙ)) = ¼ <span class="n b">(somme des probabilités = 1)</span><br>
+D : 1ʳᵉ valeur propre = 1 ⇒ x′ₙ₊₁ = x′ₙ donc <b>x′ₙ = ¼ pour tout n</b></div>
+<div><span class="c">②b</span> t′ₙ = 2(P(Bₙ) − P(Dₙ)) et s′ₙ = 2(P(Aₙ) − P(Cₙ)). Valeurs propres associées : 0 ⇒ t′ₙ₊₁ = 0·t′ₙ = 0 et s′ₙ₊₁ = 0<br>
+Donc dès n ≥ 1 : <b>P(Bₙ) = P(Dₙ)</b> et <b>P(Aₙ) = P(Cₙ)</b></div>
+<div><span class="c">②c</span> y′ₙ = (−<sup>2</sup>⁄<sub>3</sub>)ⁿ y′₀ → 0 et z′ₙ = (−<sup>1</sup>⁄<sub>3</sub>)ⁿ z′₀ → 0 <span class="n g">car |λ| < 1</span><br>
+lim X′ₙ = (¼,0,0,0,0) ⇒ lim uₙ = P·lim X′ₙ = ¼ × (1ʳᵉ colonne de P) = ¼ × ¼(3,3,3,3,4)<br>
+<b>lim uₙ = (<sup>3</sup>⁄<sub>16</sub>, <sup>3</sup>⁄<sub>16</sub>, <sup>3</sup>⁄<sub>16</sub>, <sup>3</sup>⁄<sub>16</sub>, <sup>1</sup>⁄<sub>4</sub>)</b> <span class="n b">somme = 12/16 + 4/16 = 1 ✓</span></div>
+
+</div>
+<script>
+(function(){var s=document.getElementById('s');
+s.innerHTML=s.innerHTML.replace(/\{\{([^}]*)\}\}/g,function(m,t){
+return '<table class="mt">'+t.split(';').map(function(r){return '<tr>'+r.trim().split(/\s+/).map(function(c){return '<td>'+c+'</td>'}).join('')+'</tr>'}).join('')+'</table>'});})();
+</script>
+</body></html>

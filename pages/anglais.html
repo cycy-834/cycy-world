@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche : rédaction formelle en anglais</title>
+<style>
+:root {
+  --bg: #f4f6fa;
+  --card: #ffffff;
+  --ink: #14213d;
+  --muted: #55607a;
+  --line: #d9dfeb;
+  --mark: #ffe45e;
+  --bad: #b3261e;
+  --bad-bg: #fdecea;
+  --good: #1b6e3c;
+  --good-bg: #e6f4ec;
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e131b; --card: #171e2a; --ink: #e8ecf4; --muted: #9aa5bb; --line: #2a3445;
+    --mark: #7a6a10; --bad: #ff8a80; --bad-bg: #3a1c1a; --good: #7fd6a0; --good-bg: #153023;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e131b; --card: #171e2a; --ink: #e8ecf4; --muted: #9aa5bb; --line: #2a3445;
+  --mark: #7a6a10; --bad: #ff8a80; --bad-bg: #3a1c1a; --good: #7fd6a0; --good-bg: #153023;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); height: 100%; }
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100%;
+  background: var(--bg); color: var(--ink);
+  font: 16px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  -webkit-text-size-adjust: 100%;
+}
+main { max-width: 640px; margin: 0 auto; padding: 18px 14px 40px; }
+h1 { font-size: 1.6rem; line-height: 1.2; margin: 6px 0 4px; letter-spacing: -0.01em; }
+.sub { color: var(--muted); margin: 0 0 18px; font-size: .95rem; }
+details {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: 10px; margin: 0 0 12px; overflow: hidden;
+}
+summary {
+  cursor: pointer; padding: 13px 14px; font-weight: 700; font-size: 1.05rem;
+  list-style: none; display: flex; justify-content: space-between; align-items: center;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font-size: 1.3rem; color: var(--muted); font-weight: 400; }
+details[open] > summary::after { content: "–"; }
+details[open] > summary { border-bottom: 1px solid var(--line); }
+.body { padding: 10px 14px 14px; }
+h3 { font-size: .98rem; margin: 14px 0 6px; }
+h3:first-child { margin-top: 2px; }
+ul { margin: 0; padding-left: 1.15rem; }
+li { margin: 4px 0; }
+.en { font-family: Georgia, "Times New Roman", serif; font-size: 1.02rem; }
+.hl { background: linear-gradient(transparent 55%, var(--mark) 55%); padding: 0 1px; }
+.note { color: var(--muted); font-size: .9rem; margin: 6px 0 0; }
+table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+th, td { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: .85rem; color: var(--muted); font-weight: 600; }
+td:first-child { color: var(--bad); }
+td:last-child { color: var(--good); font-family: Georgia, serif; }
+.pair { display: grid; gap: 6px; margin: 6px 0; }
+.no, .yes { padding: 8px 10px; border-radius: 8px; font-size: .95rem; }
+.no { background: var(--bad-bg); color: var(--bad); }
+.yes { background: var(--good-bg); color: var(--good); }
+.no::before { content: "Faux : "; font-weight: 700; font-family: -apple-system, sans-serif; }
+.yes::before { content: "Correct : "; font-weight: 700; font-family: -apple-system, sans-serif; }
+.time { display: flex; gap: 6px; margin: 4px 0 10px; }
+.time div { flex: 1; text-align: center; padding: 8px 4px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: .85rem; }
+.time b { display: block; font-size: 1.1rem; }
+.model p { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: 1.02rem; line-height: 1.6; }
+.tag { display: inline-block; font-family: -apple-system, sans-serif; font-size: .75rem; color: var(--muted); border: 1px solid var(--line); border-radius: 6px; padding: 0 6px; margin-right: 6px; }
+label.chk { display: flex; gap: 10px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid var(--line); }
+label.chk:last-child { border-bottom: 0; }
+label.chk input { margin-top: 5px; width: 18px; height: 18px; flex: none; }
+:focus-visible { outline: 3px solid #3b82f6; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Rédaction formelle en anglais</h1>
+  <p class="sub">Fiche de révision : règles, structure, connecteurs et pièges. Appuie sur un titre pour ouvrir ou fermer.</p>
+
+  <details open>
+    <summary>1. Les règles à respecter</summary>
+    <div class="body">
+      <ul>
+        <li><b>Style formel</b> : pas de langage familier.</li>
+        <li><b>Aucune contraction</b> : <span class="en">do not</span>, <span class="en">it is</span>, <span class="en">cannot</span>.</li>
+        <li><b>Aucune abréviation</b> : écrire <span class="en">artificial intelligence</span> (pas AI), <span class="en">for example</span> (pas e.g.), <span class="en">information</span> (pas info), <span class="en">and so on</span> (pas etc.).</li>
+        <li><b>Aucun pronom personnel</b> : ni <span class="en">I, we, you</span>, ni <span class="en">my, our, us</span>. Utiliser le passif, les structures impersonnelles, ou des sujets comme <span class="en">people, individuals, society, users, companies</span>.</li>
+        <li><b>Connecteurs obligatoires</b> : <span class="en">On the one hand… On the other hand…</span></li>
+        <li><b>Pas de tiret (–)</b> à la place d'un mot de liaison.</li>
+        <li><b>Minimum 250 mots</b> (viser 270 à 300).</li>
+        <li><b>Paragraphes</b> : une idée par paragraphe, avec un connecteur au début.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details open>
+    <summary>2. Plan et gestion du temps</summary>
+    <div class="body">
+      <div class="time">
+        <div><b>5 min</b>plan</div>
+        <div><b>30 min</b>écriture</div>
+        <div><b>5 min</b>relecture</div>
+      </div>
+      <h3>Structure en 4 étapes (5 paragraphes)</h3>
+      <ul>
+        <li><b>Intro (~40 mots)</b> : reformuler le sujet + réaction brève.</li>
+        <li><b>Argument 1 (~60 mots)</b> : <span class="en">On the one hand,</span> + exemple.</li>
+        <li><b>Argument 2 (~60 mots)</b> : <span class="en">On the other hand,</span> + exemple.</li>
+        <li><b>Opinion (~60 mots)</b> : position personnelle, sans « I », avec exemple.</li>
+        <li><b>Conclusion (~30 mots)</b> : bilan court, aucune idée nouvelle.</li>
+      </ul>
+      <p class="note">Pour le plan : noter 2 idées pour, 2 idées contre, la position finale et 1 exemple concret par idée.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary>3. Phrases d'introduction</summary>
+    <div class="body">
+      <ul class="en">
+        <li>It is often claimed that <span class="hl">…</span></li>
+        <li>It is widely believed that <span class="hl">…</span></li>
+        <li>It is frequently asserted that <span class="hl">…</span></li>
+        <li>Nowadays, <span class="hl">…</span> plays an increasingly important role in society.</li>
+        <li>This essay will examine both sides of the debate before reaching a conclusion.</li>
+      </ul>
+      <p class="note">Reformuler le sujet avec d'autres mots : <i>discourage</i> → <i>deter</i>, <i>continuous</i> → <i>non-stop</i>.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary>4. Connecteurs par fonction</summary>
+    <div class="body">
+      <h3>Opposer deux idées</h3>
+      <ul class="en">
+        <li>On the one hand, … / On the other hand, …</li>
+        <li>By contrast, / Conversely, / However, / Nevertheless,</li>
+        <li>Whereas / While … ; Despite + nom ; In spite of the fact that …</li>
+        <li>Admittedly, … ; Although …</li>
+      </ul>
+      <h3>Ajouter</h3>
+      <ul class="en">
+        <li>Moreover, / Furthermore, / In addition, / As well as this,</li>
+        <li>It is also true that …</li>
+      </ul>
+      <h3>Cause</h3>
+      <ul class="en">
+        <li>This is mainly due to / owing to / because of + nom</li>
+        <li>This can be explained by the fact that …</li>
+        <li>… because / since / as + sujet + verbe</li>
+      </ul>
+      <h3>Conséquence</h3>
+      <ul class="en">
+        <li>As a result, / Consequently, / Therefore, / Thus, / Hence,</li>
+        <li>As a consequence, …</li>
+      </ul>
+      <h3>Exemples</h3>
+      <ul class="en">
+        <li>For instance, / For example, / A case in point is …</li>
+        <li>This is illustrated by the fact that …</li>
+      </ul>
+      <h3>But</h3>
+      <ul class="en">
+        <li>in order to + verbe ; … so that + proposition (jamais en début de phrase)</li>
+      </ul>
+      <h3>Conclure</h3>
+      <ul class="en">
+        <li>In conclusion, / To sum up, / All things considered,</li>
+        <li>It can therefore be concluded that …</li>
+      </ul>
+      <p class="note">Varier : ne pas utiliser deux fois le même connecteur, ni commencer deux paragraphes de la même façon.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary>5. Donner son avis sans pronom</summary>
+    <div class="body">
+      <table>
+        <tr><th>À éviter</th><th>À utiliser</th></tr>
+        <tr><td>I think that…</td><td>It could be argued that…</td></tr>
+        <tr><td>In my opinion,…</td><td>From this perspective,…</td></tr>
+        <tr><td>I believe…</td><td>It would appear that…</td></tr>
+        <tr><td>I agree that…</td><td>This view seems justified, as…</td></tr>
+        <tr><td>We use computers to…</td><td>Computers are used to…</td></tr>
+        <tr><td>You can find…</td><td>It is possible to find…</td></tr>
+        <tr><td>Our lives…</td><td>Daily life / Modern society…</td></tr>
+        <tr><td>I disagree.</td><td>This argument is not entirely convincing.</td></tr>
+      </table>
+      <h3>Autres formules d'opinion</h3>
+      <ul class="en">
+        <li>It seems reasonable to suggest that …</li>
+        <li>It is arguably the case that …</li>
+        <li>In this respect, the benefits clearly outweigh the drawbacks.</li>
+        <li>There is little doubt that …</li>
+      </ul>
+    </div>
+  </details>
+
+  <details open>
+    <summary>6. Structures impersonnelles et passif</summary>
+    <div class="body">
+      <h3>It is + adjectif/participe + that</h3>
+      <ul class="en">
+        <li>It is undeniable that … (c'est indéniable)</li>
+        <li>It is generally accepted that … (on admet généralement)</li>
+        <li>It is frequently asserted that … (on affirme souvent)</li>
+        <li>It is often assumed that … (on suppose souvent)</li>
+        <li>It is understandable that … (c'est compréhensible)</li>
+        <li>It is regrettable / unfortunate that … (c'est regrettable)</li>
+        <li>It is noticeable that … (on remarque que)</li>
+        <li>It is debatable whether … (on peut débattre de)</li>
+        <li>It has been shown that … / It is expected that …</li>
+      </ul>
+      <h3>Passif utile</h3>
+      <ul class="en">
+        <li>Personal data should be protected by stricter laws.</li>
+        <li>Many tasks have been automated.</li>
+        <li>Measures must be taken to limit screen time.</li>
+      </ul>
+      <h3>Modaux pour nuancer</h3>
+      <ul class="en">
+        <li>may, might, could, would, should, can</li>
+      </ul>
+    </div>
+  </details>
+
+  <details open>
+    <summary>7. Informel → formel</summary>
+    <div class="body">
+      <table>
+        <tr><th>Familier</th><th>Formel</th></tr>
+        <tr><td>kids</td><td>children</td></tr>
+        <tr><td>a lot of / lots of</td><td>numerous / a considerable number of</td></tr>
+        <tr><td>get</td><td>obtain / receive / become</td></tr>
+        <tr><td>need</td><td>require</td></tr>
+        <tr><td>help</td><td>assist / facilitate</td></tr>
+        <tr><td>show</td><td>demonstrate / illustrate</td></tr>
+        <tr><td>good / bad</td><td>beneficial / detrimental</td></tr>
+        <tr><td>big</td><td>significant / considerable</td></tr>
+        <tr><td>but</td><td>however / yet</td></tr>
+        <tr><td>so</td><td>therefore / consequently</td></tr>
+        <tr><td>grown-ups</td><td>adults</td></tr>
+        <tr><td>app / PC / info</td><td>application / personal computer / information</td></tr>
+      </table>
+    </div>
+  </details>
+
+  <details open>
+    <summary>8. Vocabulaire informatique et technologie</summary>
+    <div class="body">
+      <ul class="en">
+        <li>artificial intelligence, automation, algorithm</li>
+        <li>cybersecurity, data privacy, surveillance</li>
+        <li>social media, online learning, remote working</li>
+        <li>screen time, dependence on technology, sedentary lifestyle</li>
+        <li>the digital divide, accessibility, misinformation</li>
+        <li>productivity, innovation, workforce, unemployment</li>
+      </ul>
+      <h3>Verbes forts</h3>
+      <ul class="en">
+        <li>to facilitate, to enhance, to streamline, to hinder, to undermine, to outweigh, to replace, to raise concerns</li>
+      </ul>
+    </div>
+  </details>
+
+  <details open>
+    <summary>9. Pièges fréquents</summary>
+    <div class="body">
+      <div class="pair en"><div class="no">This is true that people dislike change.</div><div class="yes">It is true that people dislike change.</div></div>
+      <div class="pair en"><div class="no">There is no doubt true that the media play a role.</div><div class="yes">There is no doubt that the media play a role.</div></div>
+      <div class="pair en"><div class="no">That is obviously necessary to prepare.</div><div class="yes">It is obviously necessary to prepare.</div></div>
+      <div class="pair en"><div class="no">Free tools were provided. So that users were more productive.</div><div class="yes">Free tools were provided so that users were more productive.</div></div>
+      <div class="pair en"><div class="no">This is not true because of a number of reasons.</div><div class="yes">This is not true for a number of reasons.</div></div>
+      <h3>Articles : the ou rien</h3>
+      <ul class="en">
+        <li>Sans article (idée générale) : technology, education, society, privacy, social media, young people.</li>
+        <li>Avec the (précis ou unique) : the Internet, the development of technology, the impact of AI on the workforce.</li>
+      </ul>
+      <h3>Autres rappels</h3>
+      <ul>
+        <li><span class="en">because</span> + sujet et verbe ; <span class="en">because of</span> + nom.</li>
+        <li><span class="en">as a result,</span> + phrase ; <span class="en">as a result of</span> + nom.</li>
+        <li><span class="en">In conclusion</span> : une seule fois, à la fin.</li>
+        <li>Orthographe à surveiller : <span class="en">necessary, government, environment, definitely, separate, achieve, advantage</span>.</li>
+        <li>Ne pas apprendre une rédaction par cœur : apprendre des phrases, pas un texte.</li>
+      </ul>
+    </div>
+  </details>
+
+  <details>
+    <summary>10. Modèle de rédaction (sans pronoms)</summary>
+    <div class="body model">
+      <p class="note">Sujet : « Some people believe that technology makes individuals less sociable. Discuss. » Environ 260 mots.</p>
+      <p><span class="tag">Intro</span>It is frequently claimed that modern technology, particularly social media and smartphones, is making individuals less sociable. While there is some truth in this view, it would appear that the reality is more complex.</p>
+      <p><span class="tag">Pour</span>On the one hand, it is undeniable that excessive screen time can reduce face-to-face contact. For instance, families are often seen sitting together at a table while each person looks at a separate device. Furthermore, online communication may be considered less meaningful than a real conversation, which could weaken relationships over time.</p>
+      <p><span class="tag">Contre</span>On the other hand, technology has also made it easier to maintain contact across long distances. Video calls allow relatives living in different countries to speak regularly, and online communities enable people with shared interests to meet. As a result, individuals who are shy or isolated may gain confidence and form friendships that would otherwise have been impossible.</p>
+      <p><span class="tag">Opinion</span>From this perspective, it could be argued that technology is not the cause of the problem; rather, the way in which it is used is what matters. It is generally accepted that moderation is essential, and this can be encouraged by schools and families through clear rules about device use. For example, a ban on phones during meals has been shown to improve conversation.</p>
+      <p><span class="tag">Conclusion</span>In conclusion, although technology may reduce sociability when used excessively, the advantages appear to outweigh the drawbacks, provided that it is used responsibly.</p>
+    </div>
+  </details>
+
+  <details open>
+    <summary>11. Checklist de relecture (5 minutes)</summary>
+    <div class="body">
+      <label class="chk"><input type="checkbox"> Aucun pronom : I, we, you, my, our, us</label>
+      <label class="chk"><input type="checkbox"> Aucune contraction (don't, it's, can't…)</label>
+      <label class="chk"><input type="checkbox"> Aucune abréviation (AI, e.g., etc., info…)</label>
+      <label class="chk"><input type="checkbox"> On the one hand / On the other hand présents</label>
+      <label class="chk"><input type="checkbox"> Au moins 2 structures impersonnelles et 2 passifs</label>
+      <label class="chk"><input type="checkbox"> 4 à 5 paragraphes, chacun avec un connecteur</label>
+      <label class="chk"><input type="checkbox"> Un exemple concret dans chaque argument</label>
+      <label class="chk"><input type="checkbox"> Conclusion courte, sans idée nouvelle</label>
+      <label class="chk"><input type="checkbox"> 250 mots ou plus</label>
+      <label class="chk"><input type="checkbox"> Articles, accords (s à la 3e personne), orthographe</label>
+    </div>
+  </details>
+</main>
+</body>
+</html>

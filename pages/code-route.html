@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Révisions du code</title>
+<meta name="claude:search" content="Site de révision du code de la route en français : fiches illustrées par thème, 85 questions corrigées, examen blanc de 40 questions avec chronomètre optionnel, suivi des erreurs et planning de révision sur une semaine. Aspect de carnet d'auto-école aux couleurs des panneaux routiers. Aussi appelé quiz ETG ou préparation à l'examen théorique du permis B.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Idée : un carnet d'auto-école. Bleu panneau, jaune signal, route grise. Une colonne, pensée pour le téléphone. */
+:root{--bg:#f2f5f9;--surface:#fff;--ink:#14202e;--muted:#58667a;--line:#d9e0e9;--accent:#1a5fb4;--on-accent:#fff;--signal:#f5c518;--ok:#17803f;--ok-bg:#e1f3e8;--bad:#c4302b;--bad-bg:#fbe6e5;--warn:#c98400;--road:#6b7787;--soft:#e8eef7;
+--display:"Barlow Condensed","Arial Narrow",sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1520;--surface:#162130;--ink:#e8eef6;--muted:#9bacbf;--line:#2a3849;--accent:#5b9bff;--on-accent:#0b1522;--signal:#f5c518;--ok:#4cc17d;--ok-bg:#12301f;--bad:#ff7d76;--bad-bg:#3a1a19;--warn:#f0b429;--road:#3b4757;--soft:#1d2b3e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1520;--surface:#162130;--ink:#e8eef6;--muted:#9bacbf;--line:#2a3849;--accent:#5b9bff;--on-accent:#0b1522;--signal:#f5c518;--ok:#4cc17d;--ok-bg:#12301f;--bad:#ff7d76;--bad-bg:#3a1a19;--warn:#f0b429;--road:#3b4757;--soft:#1d2b3e;color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+</style>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 56px}
+header.top{padding:22px 0 10px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:.01em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:2.3rem}
+h2{font-size:1.7rem;margin-bottom:10px}
+h3{font-size:1.25rem;margin-bottom:6px}
+.sub{color:var(--muted);margin:4px 0 0}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;display:flex;gap:8px;overflow-x:auto;border-bottom:1px solid var(--line);margin-bottom:18px;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs button{flex:none;font:600 .95rem var(--body);padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+nav.tabs button[aria-current="page"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button{font-family:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:700 2rem/1 var(--display);font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:.9rem}
+.btn{display:inline-block;font:600 1rem var(--body);padding:11px 18px;border-radius:10px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);cursor:pointer;text-align:center}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.small{padding:7px 12px;font-size:.9rem}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.week{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.week li{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.week li.done{background:var(--ok-bg);border-color:transparent}
+.week input{width:22px;height:22px;margin-top:3px;accent-color:var(--accent)}
+.week .d{font:700 1.1rem var(--display)}
+.week .t{color:var(--muted);font-size:.95rem}
+.week .acts{grid-column:2;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.themes{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.theme{all:unset;box-sizing:border-box;cursor:pointer;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px;border-left:6px solid var(--accent)}
+.theme:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.theme b{font:700 1.25rem var(--display)}
+.theme small{color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:var(--soft);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+ul.pts{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+figure{margin:0}
+figure svg{width:100%;height:auto;max-width:420px;display:block;margin:0 auto}
+figcaption{color:var(--muted);font-size:.88rem;text-align:center;margin-top:6px}
+svg text{font-family:var(--body)}
+svg .lbl{fill:var(--ink);font-size:12px;font-weight:600}
+table.sp{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.95rem}
+table.sp th,table.sp td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:center}
+table.sp th:first-child,table.sp td:first-child{text-align:left}
+table.sp th{font:600 .85rem var(--body);color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.tile{background:var(--soft);border-radius:10px;padding:10px;text-align:center}
+.tile b{display:block;font:700 1.8rem/1 var(--display);color:var(--accent)}
+.tile span{font-size:.85rem;color:var(--muted)}
+.pas{display:grid;gap:10px}
+.pas div{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;background:var(--soft);border-radius:10px;padding:10px 12px}
+.pas em{grid-row:span 2;font:700 2rem/1 var(--display);color:var(--accent);font-style:normal;align-self:center}
+.pas b{font-family:var(--display);font-size:1.15rem}
+.pas span{font-size:.92rem;color:var(--muted)}
+.qhead{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:.9rem;margin-bottom:6px}
+.prog{height:6px;border-radius:3px;background:var(--soft);overflow:hidden;margin-bottom:14px}
+.prog i{display:block;height:100%;background:var(--accent);transition:width .2s}
+.timer{height:5px;border-radius:3px;background:var(--soft);overflow:hidden;margin:-6px 0 14px}
+.timer i{display:block;height:100%;background:var(--warn);width:100%}
+.qtext{font:600 1.2rem/1.35 var(--body);margin:0 0 6px}
+.hint{color:var(--muted);font-size:.88rem;margin:0 0 12px}
+.opts{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.opt{all:unset;box-sizing:border-box;cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--surface)}
+.opt:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+.opt .box{flex:none;width:22px;height:22px;border:2px solid var(--muted);margin-top:1px}
+.opt .box.rd{border-radius:50%}
+.opt .box.sq{border-radius:5px}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.opt[aria-pressed="true"] .box{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--surface)}
+.opt.ok{border-color:var(--ok);background:var(--ok-bg)}
+.opt.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb{border-radius:12px;padding:12px 14px;margin-bottom:14px}
+.fb.ok{background:var(--ok-bg)}
+.fb.bad{background:var(--bad-bg)}
+.fb b{font-family:var(--display);font-size:1.2rem}
+.score{font:700 3.4rem/1 var(--display);font-variant-numeric:tabular-nums}
+.verdict{display:inline-block;padding:4px 12px;border-radius:999px;font-weight:600}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.bad{background:var(--bad-bg);color:var(--bad)}
+.rev{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.rev p{margin:2px 0}
+.muted{color:var(--muted)}
+.toggle{display:flex;gap:10px;align-items:center}
+.toggle input{width:20px;height:20px;accent-color:var(--accent)}
+footer{color:var(--muted);font-size:.85rem;margin-top:28px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1>Révisions du code</h1>
+<p class="sub">Fiches illustrées, 85 questions corrigées, examen blanc de 40 questions.</p>
+</header>
+<nav class="tabs" id="tabs" aria-label="Sections">
+<button data-act="view" data-arg="today">Aujourd'hui</button>
+<button data-act="view" data-arg="fiches">Fiches</button>
+<button data-act="view" data-arg="train">S'entraîner</button>
+<button data-act="view" data-arg="exam">Examen blanc</button>
+<button data-act="view" data-arg="errors">Mes erreurs</button>
+</nav>
+<main id="view"></main>
+<footer>Ces questions servent à apprendre les règles. À l'examen officiel, beaucoup de questions s'appuient sur des photos ou des vidéos : complète avec des séries d'images dans ton appli. Les règles peuvent évoluer, vérifie sur securite-routiere.gouv.fr en cas de doute.</footer>
+</div>
+<script>
+"use strict";
+var THEMES=[
+{id:"vit",name:"Vitesses et distances",figs:["speed","dist"],pts:[
+"La <b>distance d'arrêt</b> = distance de réaction (environ 1 s) + distance de freinage.",
+"Si la vitesse double, la distance de freinage est multipliée par <b>4</b>.",
+"Route mouillée, pneus usés, véhicule chargé : on freine plus longtemps. Fatigue, alcool, téléphone : on réagit plus tard.",
+"Distance de sécurité : au moins <b>2 secondes</b> derrière le véhicule qui précède, et davantage sous la pluie.",
+"Brouillard avec moins de 50 m de visibilité : <b>50 km/h</b> sur toutes les routes."]},
+{id:"pri",name:"Priorités et intersections",figs:["prio"],pts:[
+"Sans panneau ni feu : <b>priorité à droite</b>.",
+"<b>Cédez le passage</b> : on laisse passer les usagers de la route que l'on rejoint, et on s'arrête si besoin.",
+"<b>Stop</b> : arrêt complet à la ligne, même si la route est libre, puis on cède le passage.",
+"Rond-point avec cédez-le-passage : priorité aux véhicules <b>déjà engagés</b> dans l'anneau. Clignotant à droite avant la sortie.",
+"Sont prioritaires : le tramway (sauf signalisation contraire) et les véhicules d'urgence avec sirène et gyrophare. Quand on sort d'une propriété privée, on cède à tout le monde.",
+"Feu rouge : arrêt. Orange fixe : arrêt, sauf si on ne peut plus s'arrêter en sécurité. Orange clignotant : prudence, les priorités s'appliquent. Un <b>agent</b> de circulation l'emporte sur les feux."]},
+{id:"pan",name:"Panneaux et signalisation",figs:["signs"],pts:[
+"<b>Triangle</b> pointe en haut, bord rouge : danger.",
+"<b>Rond bord rouge</b> : interdiction ou limitation. <b>Rond bleu</b> : obligation.",
+"<b>Octogone rouge</b> : stop. <b>Triangle pointe en bas</b> : cédez le passage. <b>Losange jaune</b> : route à priorité.",
+"Une barre diagonale sur un panneau d'interdiction signifie la <b>fin</b> de l'interdiction.",
+"Ligne <b>continue</b> : on ne la franchit pas et on ne dépasse pas. Ligne <b>discontinue</b> : on peut dépasser si c'est sans danger."]},
+{id:"alc",name:"Alcool, fatigue, médicaments",figs:["alc"],pts:[
+"Limite d'alcool : <b>0,5 g/l de sang</b> (0,25 mg/l d'air expiré), et <b>0,2 g/l</b> pour un permis probatoire.",
+"Seul le <b>temps</b> élimine l'alcool : ni café, ni douche, ni repas.",
+"Effets : réflexes ralentis, champ de vision rétréci, impression d'être plus sûr de soi.",
+"Fatigue : une pause toutes les <b>2 heures</b>. En cas de somnolence, on s'arrête et on dort un peu.",
+"Médicaments : le pictogramme rouge (niveau 3) signifie qu'on ne conduit pas sans l'avis d'un médecin.",
+"Les stupéfiants sont interdits au volant et sont dépistés."]},
+{id:"cond",name:"Pluie, nuit, autoroute",figs:[],pts:[
+"Aquaplanage : on lève le pied, on ne freine pas, on tient le volant sans à-coups.",
+"Sous la pluie : distance de sécurité environ doublée.",
+"<b>Feux de croisement</b> : la nuit, sous la pluie forte ou dans le brouillard, en tunnel. <b>Feux de route</b> : hors agglomération sans éclairage, à baisser quand on croise ou qu'on suit un véhicule.",
+"<b>Antibrouillard arrière</b> : seulement si la visibilité est inférieure à 50 m.",
+"Autoroute : on roule à droite, on dépasse par la gauche. À l'entrée, on prend la voie d'accélération et on cède la priorité. La bande d'arrêt d'urgence sert aux urgences uniquement.",
+"Verglas : pas de freinage, d'accélération ni de volant brusques."]},
+{id:"usa",name:"Piétons, cyclistes, deux-roues",figs:["depass"],pts:[
+"Un piéton engagé, ou qui montre qu'il veut traverser sur un passage piéton : on s'arrête et on le laisse passer.",
+"Dépassement d'un cycliste : <b>1 m</b> d'écart en agglomération, <b>1,5 m</b> hors agglomération.",
+"Avant de tourner ou d'ouvrir une portière, on regarde l'<b>angle mort</b> : cyclistes et deux-roues.",
+"Abords d'école : on ralentit, un enfant peut surgir.",
+"En agglomération, on laisse repartir un bus qui quitte son arrêt.",
+"Au feu avec un sas vélo, on s'arrête avant le sas."]},
+{id:"veh",name:"Véhicule et documents",figs:["veh"],pts:[
+"Pneus : sculptures d'au moins <b>1,6 mm</b>, pression vérifiée <b>à froid</b>.",
+"Documents à présenter : permis, carte grise et attestation d'assurance.",
+"Contrôle technique : au plus tard 4 ans après la mise en circulation, puis tous les <b>2 ans</b>.",
+"Obligatoires dans le véhicule : gilet et triangle. Trousse de secours et lampe sont conseillées.",
+"Voyant rouge : on s'arrête dès que possible en sécurité. Voyant orange : on fait vérifier bientôt.",
+"Éco-conduite : anticiper, éviter les à-coups, pneus bien gonflés, changer de rapport tôt."]},
+{id:"acc",name:"Accident et secours",figs:["pas"],pts:[
+"On applique <b>P.A.S.</b> : Protéger, Alerter, Secourir.",
+"Triangle de présignalisation à au moins <b>30 m</b> en amont, gilet enfilé avant de sortir.",
+"Numéros : <b>112</b> (Europe), 15 (SAMU), 18 (pompiers), 17 (police).",
+"Victime inconsciente qui respire : <b>PLS</b>. Victime qui ne respire pas : massage cardiaque et défibrillateur.",
+"On ne déplace pas un blessé sans danger vital immédiat. On ne retire pas le casque d'un motard, sauf s'il ne respire plus.",
+"Saignement : comprimer la plaie. Constat amiable : à déclarer à son assureur sous <b>5 jours ouvrés</b>."]},
+{id:"per",name:"Permis et sanctions",figs:["per"],pts:[
+"Permis probatoire : <b>6 points</b> au départ, <b>3 ans</b> (2 ans après conduite accompagnée).",
+"Probatoire : <b>110 km/h</b> sur autoroute par temps sec.",
+"Ceinture : tous les occupants, à l'avant et à l'arrière.",
+"Téléphone tenu en main, écouteurs ou casque audio : interdits et sanctionnés (135 € et 3 points).",
+"Plus aucun point : le permis est invalidé."]}
+];
+/* [question, options, indices corrects, explication] */
+var RAW={
+vit:[
+["Quelle est la vitesse maximale autorisée en agglomération, sauf indication contraire ?",["30 km/h","50 km/h","70 km/h"],[1],"En agglomération la limite est de 50 km/h, sauf si un panneau la réduit (zone 30, par exemple)."],
+["Sur une route à double sens sans séparateur central, hors agglomération, par temps sec et sans panneau, vous roulez à :",["70 km/h maximum","80 km/h maximum","90 km/h maximum","110 km/h maximum"],[1],"La limite générale est de 80 km/h. Certains tronçons sont relevés à 90 km/h, mais seulement s'ils sont signalés."],
+["Sur autoroute par temps sec, la vitesse maximale est de :",["110 km/h","120 km/h","130 km/h","150 km/h"],[2],"130 km/h par temps sec."],
+["Il pleut sur l'autoroute. Votre vitesse maximale est de :",["100 km/h","110 km/h","130 km/h"],[1],"Sous la pluie, la limite passe de 130 à 110 km/h sur autoroute."],
+["La visibilité est inférieure à 50 mètres à cause du brouillard. Quelle est la vitesse maximale, sur tous types de routes ?",["30 km/h","50 km/h","70 km/h","80 km/h"],[1],"Avec moins de 50 m de visibilité, la limite est de 50 km/h partout."],
+["Vous passez de 50 à 100 km/h. Votre distance de freinage est environ :",["multipliée par 2","multipliée par 4","la même"],[1],"Quand la vitesse double, la distance de freinage est multipliée par 4."],
+["La distance de sécurité minimale avec le véhicule qui vous précède correspond à :",["1 seconde","2 secondes","5 secondes"],[1],"Au moins 2 secondes d'intervalle. Il faut l'augmenter quand la chaussée est mouillée."],
+["La distance d'arrêt est égale à :",["la distance de réaction + la distance de freinage","la distance de freinage seulement","la distance de réaction multipliée par 2"],[0],"Vous parcourez d'abord la distance de réaction (environ 1 s), puis la distance de freinage."],
+["Par temps de pluie, la distance de freinage :",["reste la même","augmente","diminue"],[1],"La chaussée mouillée adhère moins : on freine plus longtemps, d'où une distance de sécurité plus grande."],
+["Quels éléments allongent votre distance d'arrêt ? (plusieurs réponses)",["La fatigue","Des pneus usés","Une chaussée mouillée","Un véhicule vide et léger"],[0,1,2],"La fatigue allonge le temps de réaction. Des pneus usés ou une route mouillée allongent le freinage. Un véhicule léger ne rallonge pas l'arrêt."],
+["Sur une route à chaussées séparées par un terre-plein central, hors autoroute, par temps sec, la limite est de :",["90 km/h","110 km/h","130 km/h"],[1],"110 km/h par temps sec, et 100 km/h sous la pluie."]
+],
+pri:[
+["Vous arrivez à un carrefour sans panneau ni feu. Qui est prioritaire ?",["Le véhicule qui vient de votre gauche","Le véhicule qui vient de votre droite","Le véhicule le plus rapide"],[1],"C'est la règle de la priorité à droite."],
+["Au panneau « Cédez le passage », vous devez :",["vous arrêter dans tous les cas","laisser passer les véhicules de la route que vous rejoignez, en vous arrêtant si nécessaire","passer sans ralentir si vous voyez que la route est libre loin devant"],[1],"Vous cédez le passage aux usagers de la route que vous rejoignez, et vous vous arrêtez seulement si c'est nécessaire."],
+["Au stop, vous devez :",["ralentir et passer si rien ne vient","vous arrêter complètement à la ligne, même si la route semble libre","vous arrêter seulement si un véhicule arrive"],[1],"L'arrêt est obligatoire, même si vous voyez que la route est libre."],
+["Vous arrivez à un rond-point signalé par un cédez-le-passage. Qui est prioritaire ?",["Les véhicules déjà engagés dans le rond-point","Les véhicules qui arrivent à votre droite","Vous, si vous avez mis votre clignotant"],[0],"Les véhicules qui circulent déjà dans l'anneau passent en premier."],
+["Un tramway arrive à un carrefour sans signalisation particulière. Qui est prioritaire ?",["Vous, si le tramway vient de votre gauche","Le tramway, d'où qu'il vienne","Le premier arrivé"],[1],"Le tramway est prioritaire sauf signalisation contraire."],
+["Un véhicule de pompiers avec gyrophare et sirène arrive derrière vous. Vous devez :",["accélérer pour dégager vite","faciliter son passage en vous serrant, et vous arrêter si nécessaire","ne rien changer"],[1],"Vous devez lui faciliter le passage, sans manœuvre dangereuse."],
+["Le feu passe à l'orange fixe alors que vous pouvez vous arrêter sans danger. Vous :",["passez","vous arrêtez","accélérez pour passer"],[1],"Orange fixe : arrêt, sauf si vous ne pouvez plus vous arrêter dans de bonnes conditions de sécurité."],
+["Vous sortez d'un parking privé pour rejoindre la route. Vous :",["avez la priorité","devez céder le passage à tous les usagers de la route","avez la priorité si vous venez de la droite"],[1],"En sortant d'une propriété privée, vous cédez le passage à tous les usagers."],
+["Un agent de circulation vous fait signe de passer alors que le feu est rouge. Vous suivez :",["le feu","l'agent","le plus prudent des deux"],[1],"Les ordres d'un agent l'emportent sur la signalisation."],
+["Que signifie un panneau en forme de losange jaune bordé de blanc ?",["Vous êtes sur une route à priorité aux intersections suivantes","Danger à venir","Passage pour piétons"],[0],"C'est le panneau de route à priorité : vous êtes prioritaire aux intersections, jusqu'au panneau de fin."]
+],
+pan:[
+["Un panneau triangulaire à bord rouge, pointe en haut, signale :",["un danger","une interdiction","une obligation"],[0],"Le triangle pointe en haut annonce un danger."],
+["Un panneau rond à bord rouge et fond blanc indique :",["une obligation","une interdiction ou une limitation","une simple indication"],[1],"Rond rouge à fond blanc : interdiction ou limitation."],
+["Un panneau rond à fond bleu indique :",["une obligation","une interdiction","un danger"],[0],"Rond bleu : obligation."],
+["La forme octogonale rouge est celle du panneau :",["Cédez le passage","Stop","Interdiction de stationner"],[1],"Seul le stop est un octogone."],
+["Un panneau triangulaire dont la pointe est vers le bas, bordé de rouge, signifie :",["cédez le passage","danger","fin de priorité"],[0],"Triangle pointe en bas : cédez le passage."],
+["Une ligne continue au centre de la chaussée :",["peut être franchie pour dépasser","ne doit être ni franchie ni chevauchée","est seulement indicative"],[1],"Ligne continue : pas de franchissement ni de dépassement."],
+["Une ligne discontinue (tirets) au centre de la chaussée :",["interdit tout dépassement","permet de dépasser si c'est sans danger","oblige à ralentir"],[1],"On peut dépasser et franchir la ligne si c'est sans danger."],
+["Un panneau d'interdiction barré d'une diagonale signifie :",["que l'interdiction commence","la fin de l'interdiction ou de la limitation","un danger"],[1],"La barre diagonale annonce la fin de l'interdiction ou de la limitation."],
+["Le feu orange clignotant indique :",["un arrêt obligatoire","qu'il faut redoubler de prudence et respecter les priorités","un passage libre sans condition"],[1],"Le feu ne règle plus la circulation : les règles de priorité s'appliquent."]
+],
+alc:[
+["Taux d'alcool maximal autorisé pour un conducteur qui n'est pas en permis probatoire :",["0,2 g/l de sang","0,5 g/l de sang","0,8 g/l de sang"],[1],"0,5 g/l de sang, soit 0,25 mg/l d'air expiré."],
+["Taux d'alcool maximal pour un conducteur en permis probatoire :",["0,2 g/l de sang","0,5 g/l de sang","0,8 g/l de sang"],[0],"0,2 g/l de sang pour un permis probatoire."],
+["Qu'est-ce qui permet d'éliminer l'alcool plus vite ?",["Un café","Une douche froide","Un bon repas","Seul le temps"],[3],"Seul le temps fait baisser l'alcool dans le sang."],
+["Quels sont les effets de l'alcool au volant ? (plusieurs réponses)",["Réflexes ralentis","Champ de vision rétréci","Impression d'être plus sûr de soi","Meilleure concentration"],[0,1,2],"L'alcool dégrade les réflexes et la vision, et pousse à surestimer ses capacités."],
+["Sur un long trajet, il est recommandé de faire une pause :",["au moins toutes les 2 heures","toutes les 5 heures","seulement quand on a sommeil"],[0],"Au moins toutes les 2 heures, et dès les premiers signes de fatigue."],
+["Vous avez les paupières lourdes en pleine route. Le plus efficace est de :",["monter la musique","vous arrêter et faire une courte sieste","ouvrir la fenêtre et continuer"],[1],"Seul le sommeil traite la somnolence. Musique et air frais ne durent pas."],
+["Un médicament affiche un pictogramme rouge (niveau 3). Vous :",["pouvez conduire en étant prudent","ne devez pas conduire sans l'avis d'un médecin","pouvez conduire seulement de jour"],[1],"Niveau 3 : danger, on ne conduit pas sans avis médical."],
+["À propos du cannabis au volant :",["c'est toléré en petite quantité","c'est interdit, dépisté, et ses effets peuvent durer plusieurs heures","c'est autorisé si on attend une heure"],[1],"Conduire après avoir consommé des stupéfiants est interdit et sanctionné."],
+["Alcool et fatigue combinés :",["leurs effets s'additionnent et peuvent se multiplier","s'annulent","n'ont aucun lien"],[0],"Les deux dégradent l'attention : ensemble, le risque augmente fortement."]
+],
+cond:[
+["Votre voiture semble flotter sur une flaque (aquaplanage). Vous :",["freinez fort","levez le pied de l'accélérateur et tenez le volant sans à-coups","accélérez"],[1],"On ne freine pas : on laisse la vitesse baisser et on garde le volant stable."],
+["Par temps de pluie, la distance de sécurité doit être :",["identique","environ doublée","réduite"],[1],"La chaussée mouillée rallonge le freinage : on double la distance."],
+["Quand devez-vous utiliser les feux de croisement ? (plusieurs réponses)",["La nuit","Par pluie forte ou brouillard","Dans un tunnel","Seulement hors agglomération"],[0,1,2],"Aussi en agglomération la nuit."],
+["Quand devez-vous passer des feux de route aux feux de croisement ? (plusieurs réponses)",["Quand un véhicule arrive en sens inverse","Quand vous suivez un véhicule de près","Quand la route est vide et sans éclairage","Dès qu'il y a un panneau"],[0,1],"On évite d'éblouir les autres usagers : croisement quand on croise ou qu'on suit."],
+["Le feu antibrouillard arrière s'utilise :",["dès qu'il pleut","seulement si la visibilité est inférieure à 50 mètres","dans les tunnels"],[1],"Il éblouit les suiveurs : on l'éteint dès que la visibilité s'améliore."],
+["Sur autoroute, vous roulez normalement :",["sur la voie de gauche","sur la voie la plus à droite, la gauche servant à dépasser","sur la voie du milieu"],[1],"On roule à droite et on dépasse par la gauche."],
+["Pour rejoindre l'autoroute par une bretelle d'accès :",["vous avez la priorité","vous prenez la voie d'accélération et laissez la priorité aux véhicules déjà sur l'autoroute","vous vous arrêtez au bout de la voie"],[1],"Vous cédez la priorité aux véhicules qui circulent déjà sur l'autoroute."],
+["La bande d'arrêt d'urgence sert :",["à se reposer","à s'arrêter en cas de panne ou d'urgence uniquement","à dépasser en cas de bouchon"],[1],"Elle est réservée aux urgences."],
+["Sur une chaussée verglacée, vous évitez : (plusieurs réponses)",["les freinages brusques","les accélérations brusques","les changements de direction brutaux","d'allumer les feux"],[0,1,2],"Sur le verglas, tout geste brusque fait perdre l'adhérence."],
+["Vous êtes ébloui de nuit par un véhicule qui arrive en face. Vous :",["fixez ses phares","ralentissez et regardez le bord droit de la chaussée","freinez brutalement"],[1],"Regarder le bord droit évite l'éblouissement."]
+],
+usa:[
+["Un piéton est engagé sur un passage piéton. Vous devez :",["klaxonner","vous arrêter et le laisser passer","passer derrière lui en accélérant"],[1],"Le piéton engagé est prioritaire."],
+["Un piéton attend au bord d'un passage piéton et montre qu'il veut traverser. Vous devez :",["passer rapidement","ralentir et le laisser traverser","faire un appel de phares pour qu'il attende"],[1],"Il doit pouvoir traverser : vous ralentissez et vous vous arrêtez."],
+["En dépassant un cycliste hors agglomération, vous laissez au moins :",["50 cm","1 m","1,5 m"],[2],"1,5 m hors agglomération."],
+["En dépassant un cycliste en agglomération, vous laissez au moins :",["50 cm","1 m","1,5 m"],[1],"1 m en agglomération."],
+["Avant d'ouvrir la portière côté chaussée, vous :",["ouvrez rapidement","vérifiez le rétroviseur et l'angle mort","faites un appel de phares"],[1],"Un cycliste ou un deux-roues peut arriver derrière vous."],
+["Aux abords d'une école, vous :",["gardez votre vitesse","ralentissez et restez très attentif","klaxonnez en continu"],[1],"Un enfant peut surgir : on ralentit."],
+["En agglomération, un bus signale qu'il va quitter son arrêt. Vous :",["passez avant lui","ralentissez, et vous arrêtez au besoin pour le laisser partir","klaxonnez"],[1],"Le bus qui quitte son arrêt en agglomération doit pouvoir repartir."],
+["Au feu rouge, un sas vélo est tracé devant vous. Vous vous arrêtez :",["dans le sas","avant le sas, derrière la première ligne d'arrêt","après le sas"],[1],"Le sas est réservé aux cyclistes."],
+["Avant de tourner à droite, vous surveillez : (plusieurs réponses)",["les cyclistes et deux-roues dans l'angle mort","les piétons qui traversent","uniquement les véhicules devant vous","rien de particulier"],[0,1],"Les piétons et les cyclistes sont les usagers les plus exposés dans un virage."]
+],
+veh:[
+["La profondeur minimale des rainures des pneus est de :",["1 mm","1,6 mm","3 mm"],[1],"En dessous de 1,6 mm, le pneu est trop usé."],
+["Quels documents devez-vous pouvoir présenter lors d'un contrôle ? (plusieurs réponses)",["Le permis de conduire","La carte grise","L'attestation d'assurance","L'acte de naissance"],[0,1,2],"Permis, carte grise (certificat d'immatriculation) et attestation d'assurance."],
+["Le contrôle technique d'un véhicule neuf est obligatoire :",["après 2 ans, puis tous les 4 ans","au plus tard 4 ans après la mise en circulation, puis tous les 2 ans","tous les 5 ans"],[1],"4 ans, puis tous les 2 ans."],
+["La pression des pneus se vérifie :",["à chaud, juste après avoir roulé","à froid","peu importe"],[1],"À chaud, la pression est faussée : on vérifie à froid."],
+["Un voyant rouge s'allume sur le tableau de bord. Vous :",["continuez longtemps","vous arrêtez dès que possible, en sécurité","l'ignorez, c'est informatif"],[1],"Le rouge signale un risque de panne ou de danger."],
+["Quels équipements sont obligatoires dans le véhicule ? (plusieurs réponses)",["un gilet de sécurité","un triangle de présignalisation","une trousse de secours complète","une lampe torche"],[0,1],"Le gilet et le triangle sont obligatoires. La trousse et la lampe sont seulement conseillées."],
+["L'assurance au minimum en responsabilité civile est obligatoire pour :",["seulement les véhicules neufs","tout véhicule terrestre à moteur","les véhicules de plus de 3 ans"],[1],"Tout véhicule terrestre à moteur doit être assuré."],
+["Quelles habitudes réduisent la consommation de carburant ? (plusieurs réponses)",["Anticiper les ralentissements","Garder les pneus bien gonflés","Accélérer fort puis freiner fort","Changer de rapport tôt"],[0,1,3],"Conduire souplement et anticiper économise du carburant."],
+["Le dispositif Crit'Air :",["classe les véhicules selon leurs émissions de polluants","mesure la pression des pneus","indique la limite de vitesse"],[0],"La vignette peut être exigée dans les zones à faibles émissions."],
+["L'appui-tête doit être réglé :",["le plus bas possible","au niveau du haut du crâne, derrière la tête","sans importance"],[1],"Bien réglé, il limite le coup du lapin en cas de choc."]
+],
+acc:[
+["P.A.S. signifie :",["Protéger, Alerter, Secourir","Prévenir, Arrêter, Soigner","Parler, Agir, Sécuriser"],[0],"Protéger, Alerter, Secourir."],
+["Quel numéro d'urgence est valable dans toute l'Europe ?",["112","17","15"],[0],"Le 112 est le numéro d'urgence européen."],
+["Le triangle de présignalisation se place :",["à au moins 30 m en amont, bien visible","juste derrière le véhicule","sur le toit"],[0],"Il doit être visible de loin, à 30 m minimum du véhicule."],
+["Une victime est inconsciente mais respire. Vous la placez :",["assise","en position latérale de sécurité (PLS)","sur le dos, jambes relevées"],[1],"La PLS libère les voies respiratoires."],
+["Une victime ne respire plus. Vous :",["attendez les secours sans rien faire","alertez, faites un massage cardiaque et utilisez un défibrillateur s'il y en a un","lui donnez à boire"],[1],"Massage cardiaque sans attendre, défibrillateur dès qu'il est disponible."],
+["Un motard accidenté porte un casque. Vous :",["le lui retirez tout de suite","ne le retirez pas, sauf si c'est indispensable pour qu'il respire","le retirez pour lui parler"],[1],"Retirer le casque peut aggraver une blessure au cou."],
+["Une victime saigne abondamment. Vous :",["comprimez directement la plaie avec la main ou un tissu propre","lui faites boire de l'eau","attendez sans toucher"],[0],"On comprime la plaie pour arrêter le saignement."],
+["Quand peut-on déplacer un blessé ?",["toujours, pour le mettre à l'aise","jamais, sauf danger vital immédiat comme un incendie","seulement s'il le demande"],[1],"Déplacer un blessé peut aggraver ses blessures."],
+["Que dites-vous aux secours ? (plusieurs réponses)",["le lieu précis","le nombre de victimes et leur état","la marque des voitures","votre numéro de téléphone"],[0,1,3],"Le lieu, les victimes et un numéro pour vous rappeler. La marque des voitures est inutile."],
+["Votre véhicule cale sur un passage à niveau. Vous :",["essayez de redémarrer","faites descendre les occupants et les éloignez de la voie, puis prévenez","attendez à l'intérieur"],[1],"On évacue d'abord les personnes, puis on prévient."]
+],
+per:[
+["Combien de points a un permis probatoire au départ ?",["12","6","8"],[1],"6 points, puis 12 après la période probatoire sans infraction."],
+["Quelle est la durée du permis probatoire après un apprentissage classique ?",["1 an","3 ans","5 ans"],[1],"3 ans, ou 2 ans après la conduite accompagnée."],
+["Vitesse maximale sur autoroute pour un permis probatoire, par temps sec :",["100 km/h","110 km/h","130 km/h"],[1],"110 km/h pour un permis probatoire."],
+["Qui doit attacher sa ceinture ?",["le conducteur seulement","tous les occupants, à l'avant et à l'arrière","seulement ceux de l'avant"],[1],"Tous les passagers. Sinon : 135 € et 3 points."],
+["Tenir un téléphone en main en conduisant :",["est toléré à l'arrêt au feu rouge","est interdit et retire des points","est autorisé sur autoroute"],[1],"C'est interdit : 135 € et 3 points."],
+["Porter des écouteurs ou un casque audio en conduisant :",["est autorisé","est interdit","est autorisé à une oreille"],[1],"C'est interdit : 135 € et 3 points."],
+["Vous n'avez plus aucun point : votre permis est :",["suspendu 1 mois","invalidé","valable encore 1 an"],[1],"Avec 0 point, le permis est invalidé."]
+]
+};
+var QS=[];
+THEMES.forEach(function(t){RAW[t.id].forEach(function(r,i){QS.push({id:t.id+i,t:t.id,q:r[0],o:r[1],a:r[2],e:r[3]});});});
+
+/* ---------- figures ---------- */
+function tiles(cap,arr){return '<figure><div class="tiles">'+arr.map(function(x){return '<div class="tile"><b>'+x[0]+'</b><span>'+x[1]+'</span></div>';}).join("")+'</div><figcaption>'+cap+'</figcaption></figure>';}
+var FIG={
+signs:'<figure><svg viewBox="0 0 300 218" role="img" aria-label="Formes des principaux panneaux : danger, cédez le passage, stop, interdiction, obligation, route à priorité">'
++'<g transform="translate(50,52)"><polygon points="0,-36 36,28 -36,28" fill="#fff" stroke="#d3262b" stroke-width="7" stroke-linejoin="round"/><text y="20" text-anchor="middle" font-size="30" font-weight="700" fill="#14202e">!</text></g><text class="lbl" x="50" y="110" text-anchor="middle">Danger</text>'
++'<g transform="translate(150,52)"><polygon points="-36,-28 36,-28 0,36" fill="#fff" stroke="#d3262b" stroke-width="7" stroke-linejoin="round"/></g><text class="lbl" x="150" y="110" text-anchor="middle">Cédez le passage</text>'
++'<g transform="translate(250,52)"><polygon points="31,13 13,31 -13,31 -31,13 -31,-13 -13,-31 13,-31 31,-13" fill="#d3262b" stroke="#fff" stroke-width="2"/><text y="6" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">STOP</text></g><text class="lbl" x="250" y="110" text-anchor="middle">Stop</text>'
++'<g transform="translate(50,152)"><circle r="32" fill="#fff" stroke="#d3262b" stroke-width="7"/><text y="8" text-anchor="middle" font-size="22" font-weight="700" fill="#14202e">50</text></g><text class="lbl" x="50" y="210" text-anchor="middle">Interdiction</text>'
++'<g transform="translate(150,152)"><circle r="34" fill="#1a5fb4"/><polygon points="0,-20 14,0 5,0 5,20 -5,20 -5,0 -14,0" fill="#fff"/></g><text class="lbl" x="150" y="210" text-anchor="middle">Obligation</text>'
++'<g transform="translate(250,152)"><polygon points="0,-38 38,0 0,38 -38,0" fill="#fff" stroke="#14202e" stroke-width="1.5"/><polygon points="0,-30 30,0 0,30 -30,0" fill="#f5c518"/></g><text class="lbl" x="250" y="210" text-anchor="middle">Route à priorité</text>'
++'</svg><figcaption>La forme et la couleur donnent le sens, avant même de lire le dessin.</figcaption></figure>',
+prio:'<figure><svg viewBox="0 0 300 232" role="img" aria-label="Carrefour : le véhicule qui vient de droite est prioritaire">'
++'<defs><marker id="ah" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8z" style="fill:var(--ink)"/></marker></defs>'
++'<rect x="105" y="0" width="90" height="232" style="fill:var(--road)"/><rect x="0" y="70" width="300" height="90" style="fill:var(--road)"/>'
++'<rect x="160" y="172" width="24" height="42" rx="6" fill="#1a5fb4"/><line x1="172" y1="164" x2="172" y2="136" stroke-width="3" marker-end="url(#ah)" style="stroke:var(--ink)"/>'
++'<rect x="218" y="80" width="42" height="24" rx="6" fill="#e08a00"/><line x1="212" y1="92" x2="186" y2="92" stroke-width="3" marker-end="url(#ah)" style="stroke:var(--ink)"/>'
++'<text class="lbl" x="172" y="228" text-anchor="middle">Vous</text><text class="lbl" x="240" y="66" text-anchor="middle">Prioritaire</text>'
++'<text class="lbl" x="8" y="22">Priorité</text><text class="lbl" x="8" y="38">à droite</text>'
++'</svg><figcaption>Vous montez : le véhicule orange arrive de votre droite, il passe d\'abord.</figcaption></figure>',
+dist:'<figure><svg viewBox="0 0 320 200" role="img" aria-label="Distances d\'arrêt à 30, 50, 80 et 110 km/h">'
++'<g font-size="12"><text class="lbl" x="0" y="45">30 km/h</text><text class="lbl" x="0" y="87">50 km/h</text><text class="lbl" x="0" y="129">80 km/h</text><text class="lbl" x="0" y="171">110 km/h</text></g>'
++'<g style="fill:var(--warn)"><rect x="62" y="28" width="17.6" height="24" rx="2"/><rect x="62" y="70" width="30.8" height="24" rx="2"/><rect x="62" y="112" width="48.4" height="24" rx="2"/><rect x="62" y="154" width="68.2" height="24" rx="2"/></g>'
++'<g style="fill:var(--accent)"><rect x="79.6" y="28" width="8.8" height="24" rx="2"/><rect x="92.8" y="70" width="26.4" height="24" rx="2"/><rect x="110.4" y="112" width="68.2" height="24" rx="2"/><rect x="130.2" y="154" width="129.8" height="24" rx="2"/></g>'
++'<g class="lbl"><text class="lbl" x="94" y="45">≈ 12 m</text><text class="lbl" x="125" y="87">≈ 26 m</text><text class="lbl" x="184" y="129">≈ 53 m</text><text class="lbl" x="266" y="171">≈ 90 m</text></g>'
++'<rect x="62" y="188" width="10" height="10" rx="2" style="fill:var(--warn)"/><text x="76" y="197" font-size="11" style="fill:var(--ink)">Réaction (1 s)</text><rect x="170" y="188" width="10" height="10" rx="2" style="fill:var(--accent)"/><text x="184" y="197" font-size="11" style="fill:var(--ink)">Freinage (route sèche)</text>'
++'</svg><figcaption>Ordres de grandeur arrondis, route sèche. Sous la pluie, la partie freinage s\'allonge nettement.</figcaption></figure>',
+speed:'<figure><table class="sp"><thead><tr><th>Où</th><th>Sec</th><th>Pluie</th><th>Probatoire</th></tr></thead><tbody>'
++'<tr><td>Agglomération</td><td>50</td><td>50</td><td>50</td></tr><tr><td>Route à double sens</td><td>80</td><td>80</td><td>80</td></tr>'
++'<tr><td>Chaussées séparées</td><td>110</td><td>100</td><td>100</td></tr><tr><td>Autoroute</td><td>130</td><td>110</td><td>110</td></tr></tbody></table><figcaption>En km/h. Brouillard sous 50 m de visibilité : 50 km/h partout. Des panneaux peuvent abaisser ces limites.</figcaption></figure>',
+alc:tiles("Les seuils à connaître",[["0,5","g/l de sang, permis normal"],["0,2","g/l de sang, probatoire"],["2 h","entre deux pauses"]]),
+depass:tiles("Écart latéral minimal pour dépasser un cycliste",[["1 m","en agglomération"],["1,5 m","hors agglomération"]]),
+veh:tiles("Chiffres du véhicule",[["1,6 mm","sculpture minimale"],["4 ans","1er contrôle technique"],["2 ans","puis tous les"]]),
+per:tiles("Permis probatoire",[["6","points au départ"],["3 ans","(2 ans en conduite accompagnée)"],["110","km/h sur autoroute"]]),
+pas:'<figure><div class="pas"><div><em>P</em><b>Protéger</b><span>Feux de détresse, gilet, triangle à 30 m minimum. Écarter les curieux.</span></div><div><em>A</em><b>Alerter</b><span>112, 15 ou 18. Lieu précis, nombre de victimes, leur état.</span></div><div><em>S</em><b>Secourir</b><span>Saignement : comprimer. Inconscient qui respire : PLS. Ne respire plus : massage cardiaque.</span></div></div><figcaption>Toujours dans cet ordre.</figcaption></figure>'
+};
+
+/* ---------- données de l'utilisateur ---------- */
+var KEY="revisions-code-v1";
+var store={done:{},wrong:[],week:{},exams:[]};
+function load(){try{var s=localStorage.getItem(KEY);if(s){var o=JSON.parse(s);for(var k in o){store[k]=o[k];}}}catch(e){}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+load();
+
+/* ---------- utilitaires ---------- */
+function $(s){return document.querySelector(s);}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function themeOf(id){return THEMES.filter(function(t){return t.id===id;})[0];}
+function qsOf(tid){return QS.filter(function(q){return q.t===tid;});}
+function byId(id){return QS.filter(function(q){return q.id===id;})[0];}
+var view="today",ficheId=null,Z=null,timerId=null;
+function clearTimer(){if(timerId){clearInterval(timerId);timerId=null;}}
+
+/* ---------- vues ---------- */
+function setView(v){clearTimer();Z=null;view=v;if(v!=="fiches"){ficheId=null;}
+ Array.prototype.forEach.call(document.querySelectorAll("#tabs button"),function(b){if(b.dataset.arg===v){b.setAttribute("aria-current","page");}else{b.removeAttribute("aria-current");}});
+ var h="";
+ if(v==="today"){h=viewToday();}else if(v==="fiches"){h=ficheId?viewFiche(ficheId):viewFiches();}else if(v==="train"){h=viewTrain();}else if(v==="exam"){h=viewExam();}else{h=viewErrors();}
+ $("#view").innerHTML=h;window.scrollTo(0,0);}
+
+var WEEK=[
+{d:"Sam. 12 déc.",t:"Test de niveau : 20 questions mélangées, pour repérer tes points faibles.",acts:[["Lancer le test","mix","20"]]},
+{d:"Dim. 13 déc.",t:"Priorités et intersections : fiche, puis questions.",acts:[["Fiche","fiche","pri"],["Questions","train","pri"]]},
+{d:"Lun. 14 déc.",t:"Panneaux, piétons et cyclistes.",acts:[["Panneaux","train","pan"],["Piétons, cyclistes","train","usa"]]},
+{d:"Mar. 15 déc.",t:"Vitesses, alcool et fatigue, conditions difficiles.",acts:[["Vitesses","train","vit"],["Alcool","train","alc"],["Pluie, nuit","train","cond"]]},
+{d:"Mer. 16 déc.",t:"Véhicule, accident et secours, permis.",acts:[["Véhicule","train","veh"],["Secours","train","acc"],["Permis","train","per"]]},
+{d:"Jeu. 17 déc.",t:"Trois examens blancs. Vise 37 bonnes réponses ou plus.",acts:[["Examen blanc","exam","0"]]},
+{d:"Ven. 18 déc.",t:"Refaire tes erreurs, puis deux examens chronométrés.",acts:[["Mes erreurs","errors","0"],["Examen chronométré","exam","1"]]},
+{d:"Sam. 19 déc.",t:"Léger : 20 questions au hasard, et du repos.",acts:[["20 questions","mix","20"]]}
+];
+function viewToday(){
+ var keys=Object.keys(store.done),good=keys.filter(function(k){return store.done[k];}).length;
+ var rate=keys.length?Math.round(100*good/keys.length)+" %":"–";
+ var best=store.exams.length?Math.max.apply(null,store.exams)+"/40":"–";
+ var s='<div class="grid2"><div class="stat"><b>'+keys.length+'/'+QS.length+'</b><span>questions vues</span></div><div class="stat"><b>'+rate+'</b><span>de bonnes réponses</span></div><div class="stat"><b>'+store.wrong.length+'</b><span>erreurs à revoir</span></div><div class="stat"><b>'+best+'</b><span>meilleur examen blanc</span></div></div>';
+ s+='<h2 style="margin-top:24px">Ma semaine</h2><p class="muted" style="margin-top:-4px">Coche chaque jour une fois fait. L\'examen est réussi à partir de 35 bonnes réponses sur 40.</p><ul class="week">';
+ WEEK.forEach(function(w,i){var on=!!store.week[i];
+  s+='<li class="'+(on?"done":"")+'"><input type="checkbox" id="wk'+i+'" data-wk="'+i+'"'+(on?" checked":"")+' aria-label="Jour fait : '+w.d+'"><div><div class="d">'+w.d+'</div><div class="t">'+w.t+'</div></div><div class="acts">'
+  +w.acts.map(function(a){return '<button class="btn small ghost" data-act="'+a[1]+'" data-arg="'+a[2]+'">'+a[0]+'</button>';}).join("")+'</div></li>';});
+ return s+'</ul>';}
+
+function viewFiches(){
+ var s='<h2>Fiches</h2><p class="muted" style="margin-top:-4px">Lis la fiche, puis entraîne-toi sur le thème.</p><div class="themes">';
+ THEMES.forEach(function(t){var qs=qsOf(t.id),g=qs.filter(function(q){return store.done[q.id];}).length;
+  s+='<button class="theme" data-act="fiche" data-arg="'+t.id+'"><b>'+t.name+'</b><small>'+qs.length+' questions · '+g+' réussies</small><span class="bar"><i style="width:'+Math.round(100*g/qs.length)+'%"></i></span></button>';});
+ return s+'</div>';}
+
+function viewFiche(id){var t=themeOf(id);
+ var s='<p><button class="btn small ghost" data-act="view" data-arg="fiches">← Toutes les fiches</button></p><h2>'+t.name+'</h2><div class="stack"><div class="card"><ul class="pts">'+t.pts.map(function(p){return '<li>'+p+'</li>';}).join("")+'</ul></div>';
+ t.figs.forEach(function(f){s+='<div class="card">'+FIG[f]+'</div>';});
+ return s+'<div class="row"><button class="btn" data-act="train" data-arg="'+id+'">Répondre aux '+qsOf(id).length+' questions</button></div></div>';}
+
+function viewTrain(){
+ var s='<h2>S\'entraîner</h2><p class="muted" style="margin-top:-4px">Chaque réponse est corrigée tout de suite, avec l\'explication.</p><div class="themes">';
+ THEMES.forEach(function(t){var qs=qsOf(t.id),g=qs.filter(function(q){return store.done[q.id];}).length;
+  s+='<button class="theme" data-act="train" data-arg="'+t.id+'"><b>'+t.name+'</b><small>'+qs.length+' questions · '+g+' réussies</small><span class="bar"><i style="width:'+Math.round(100*g/qs.length)+'%"></i></span></button>';});
+ s+='</div><div class="row" style="margin-top:16px"><button class="btn" data-act="mix" data-arg="20">20 questions mélangées</button><button class="btn ghost" data-act="mix" data-arg="all">Les '+QS.length+' questions</button></div>';
+ return s;}
+
+function viewExam(){
+ return '<h2>Examen blanc</h2><div class="card stack"><p style="margin:0">40 questions tirées au hasard. Pas de correction pendant l\'épreuve : tu vois tout à la fin. Il faut <b>35 bonnes réponses</b> pour réussir. Une question est bonne seulement si tu coches toutes les bonnes réponses et aucune autre.</p>'
+ +'<label class="toggle"><input type="checkbox" id="timed"> <span>Chronomètre de 30 secondes par question</span></label>'
+ +'<div class="row"><button class="btn" data-act="examgo" data-arg="0">Commencer</button></div></div>'
+ +(store.exams.length?'<p class="muted">Tes derniers scores : '+store.exams.slice(-6).map(function(x){return x+'/40';}).join(", ")+'</p>':"");}
+
+function viewErrors(){
+ if(!store.wrong.length){return '<h2>Mes erreurs</h2><div class="card"><p style="margin:0">Aucune erreur à revoir pour l\'instant. Les questions ratées apparaissent ici, et disparaissent quand tu les réussis.</p></div>';}
+ var by={};store.wrong.forEach(function(id){var q=byId(id);if(q){by[q.t]=(by[q.t]||0)+1;}});
+ var s='<h2>Mes erreurs</h2><div class="card stack"><p style="margin:0"><b>'+store.wrong.length+'</b> question'+(store.wrong.length>1?"s":"")+' à revoir.</p><ul class="pts">';
+ Object.keys(by).forEach(function(k){s+='<li>'+themeOf(k).name+' : '+by[k]+'</li>';});
+ return s+'</ul><div class="row"><button class="btn" data-act="errgo" data-arg="0">Refaire mes erreurs</button></div></div>';}
+
+/* ---------- moteur de questions ---------- */
+function startQuiz(list,mode,title,timed){if(!list.length){return;}clearTimer();
+ Z={mode:mode,title:title,timed:!!timed,list:list.map(function(q){return {q:q,order:shuffle(q.o.map(function(_,k){return k;}))};}),i:0,res:[],sel:[],locked:false,left:30};
+ showQ();}
+function eq(a,b){return a.length===b.length&&a.every(function(x){return b.indexOf(x)>-1;});}
+function showQ(){clearTimer();var it=Z.list[Z.i],q=it.q,multi=q.a.length>1,n=Z.list.length;Z.sel=[];Z.locked=false;
+ var s='<div class="qhead"><span>'+esc(Z.title)+'</span><span>'+(Z.i+1)+' / '+n+'</span></div><div class="prog"><i style="width:'+Math.round(100*Z.i/n)+'%"></i></div>';
+ if(Z.mode==="exam"&&Z.timed){s+='<div class="timer" aria-hidden="true"><i id="tbar"></i></div>';}
+ s+='<p class="qtext">'+esc(q.q)+'</p><p class="hint">'+(multi?"Plusieurs réponses possibles.":"Une seule réponse.")+'</p><div class="opts" id="opts">';
+ it.order.forEach(function(k){s+='<button class="opt" data-opt="'+k+'" aria-pressed="false"><span class="box '+(multi?"sq":"rd")+'"></span><span>'+esc(q.o[k])+'</span></button>';});
+ s+='</div><div id="fb"></div><div class="row"><button class="btn" id="go" data-act="validate" disabled>Valider</button><button class="btn ghost small" data-act="quit">Quitter</button></div>';
+ $("#view").innerHTML=s;window.scrollTo(0,0);
+ if(Z.mode==="exam"&&Z.timed){Z.left=30;timerId=setInterval(function(){Z.left--;var b=$("#tbar");if(b){b.style.width=Math.max(0,Z.left/30*100)+"%";}if(Z.left<=0){clearTimer();validate();}},1000);}}
+function pick(k){if(Z.locked){return;}var multi=Z.list[Z.i].q.a.length>1,p=Z.sel.indexOf(k);
+ if(multi){if(p>-1){Z.sel.splice(p,1);}else{Z.sel.push(k);}}else{Z.sel=[k];}
+ Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){b.setAttribute("aria-pressed",Z.sel.indexOf(+b.dataset.opt)>-1?"true":"false");});
+ $("#go").disabled=!Z.sel.length;}
+function setWrong(id,isWrong){var p=store.wrong.indexOf(id);if(isWrong&&p<0){store.wrong.push(id);}if(!isWrong&&p>-1){store.wrong.splice(p,1);}}
+function validate(){if(!Z||Z.locked){return;}clearTimer();Z.locked=true;var it=Z.list[Z.i],q=it.q,ok=eq(Z.sel,q.a);
+ Z.res.push({q:q,ok:ok,sel:Z.sel.slice()});store.done[q.id]=ok;setWrong(q.id,!ok);save();
+ var last=Z.i===Z.list.length-1;
+ if(Z.mode==="exam"){if(last){finish();}else{Z.i++;showQ();}return;}
+ Array.prototype.forEach.call(document.querySelectorAll(".opt"),function(b){var k=+b.dataset.opt;b.removeAttribute("data-opt");b.style.cursor="default";
+  if(q.a.indexOf(k)>-1){b.classList.add("ok");}else if(Z.sel.indexOf(k)>-1){b.classList.add("bad");}});
+ $("#fb").innerHTML='<div class="fb '+(ok?"ok":"bad")+'"><b>'+(ok?"Bonne réponse.":"Pas tout à fait.")+'</b><p style="margin:4px 0 0">'+esc(q.e)+'</p></div>';
+ var g=$("#go");g.textContent=last?"Voir mon résultat":"Question suivante";g.disabled=false;g.dataset.act="next";}
+function next(){if(Z.i===Z.list.length-1){finish();}else{Z.i++;showQ();}}
+function finish(){clearTimer();var n=Z.list.length,score=Z.res.filter(function(r){return r.ok;}).length,s="";
+ if(Z.mode==="exam"){store.exams.push(score);save();var pass=score>=35;
+  s='<h2>Résultat de l\'examen blanc</h2><div class="card stack"><div class="score">'+score+'<span class="muted" style="font-size:1.6rem"> / '+n+'</span></div><div><span class="verdict '+(pass?"ok":"bad")+'">'+(pass?"Réussi : il fallait 35.":"Pas encore : il fallait 35.")+'</span></div></div>';}
+ else{s='<h2>Série terminée</h2><div class="card stack"><div class="score">'+score+'<span class="muted" style="font-size:1.6rem"> / '+n+'</span></div><p style="margin:0">'+(score===n?"Sans faute.":"Les questions ratées sont dans « Mes erreurs ».")+'</p></div>';}
+ var bad=Z.res.filter(function(r){return !r.ok;});
+ if(Z.mode==="exam"&&bad.length){s+='<h3 style="margin-top:22px">À corriger</h3><div class="card">';
+  bad.forEach(function(r,i){var ans=r.q.a.map(function(k){return esc(r.q.o[k]);}).join(" · ");var mine=r.sel.length?r.sel.map(function(k){return esc(r.q.o[k]);}).join(" · "):"pas de réponse";
+   s+='<div class="'+(i?"rev":"")+'"><p><b>'+esc(r.q.q)+'</b></p><p>Ta réponse : <span style="color:var(--bad)">'+mine+'</span></p><p>Bonne réponse : <span style="color:var(--ok)">'+ans+'</span></p><p class="muted">'+esc(r.q.e)+'</p></div>';});
+  s+='</div>';}
+ s+='<div class="row" style="margin-top:18px">'+(Z.mode==="exam"?'<button class="btn" data-act="examgo" data-arg="'+(Z.timed?1:0)+'">Un autre examen blanc</button>':'<button class="btn" data-act="view" data-arg="train">Choisir une autre série</button>')+'<button class="btn ghost" data-act="view" data-arg="errors">Mes erreurs</button></div>';
+ Z=null;$("#view").innerHTML=s;window.scrollTo(0,0);}
+
+/* ---------- actions ---------- */
+function act(a,arg){
+ if(a==="view"){ficheId=null;setView(arg);}
+ else if(a==="fiche"){ficheId=arg;view="fiches";setView("fiches");}
+ else if(a==="train"){startQuiz(shuffle(qsOf(arg)),"train",themeOf(arg).name);}
+ else if(a==="mix"){var all=shuffle(QS);startQuiz(arg==="all"?all:all.slice(0,20),"train",arg==="all"?"Toutes les questions":"Série mélangée");}
+ else if(a==="exam"){setView("exam");if(arg==="1"){var c=$("#timed");if(c){c.checked=true;}}}
+ else if(a==="examgo"){var c2=$("#timed");var timed=c2?c2.checked:arg==="1";startQuiz(shuffle(QS).slice(0,40),"exam","Examen blanc",timed);}
+ else if(a==="errors"||a==="errgo"){if(a==="errors"){setView("errors");}else{startQuiz(shuffle(store.wrong.map(byId).filter(Boolean)),"errors","Mes erreurs");}}
+ else if(a==="validate"){validate();}
+ else if(a==="next"){next();}
+ else if(a==="quit"){clearTimer();Z=null;setView(view);}}
+document.addEventListener("click",function(e){
+ var o=e.target.closest("[data-opt]");if(o&&Z){pick(+o.dataset.opt);return;}
+ var b=e.target.closest("[data-act]");if(b){act(b.dataset.act,b.dataset.arg);}});
+document.addEventListener("change",function(e){var w=e.target.getAttribute&&e.target.getAttribute("data-wk");
+ if(w!==null&&w!==undefined&&w!==""){store.week[w]=e.target.checked;save();var li=e.target.closest("li");if(li){li.classList.toggle("done",e.target.checked);}}});
+setView("today");
+</script>
+</body>
+</html>

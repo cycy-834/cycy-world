@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiche de révision B6</title>
+<meta name="claude:search" content="Fiche de révision de programmation C pour un examen : pointeurs, listes chaînées, threads et mutex POSIX, opérations bit à bit et boucles read/write réseau. Chaque notion est donnée sous forme de squelette de code commenté à apprendre par cœur, avec les pièges signalés en rouge et un bouton pour copier chaque bloc. Aide-mémoire, antisèche, cheat sheet C.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* VOICE work: a reference sheet a student revises from the night before
+   IDEA a laminated lab card: deep green header plate, then clean ruled sections
+   PICTURE the pointer chain pp -> p -> a drawn as memory boxes, the rule that unlocks everything
+   COLOUR deep green #00463c plate, white page, lime-white #e6f5c8 tint, coral #ff6f59 for pitfalls
+   TYPE Inter Tight 700 titles, Inter body, JetBrains Mono code
+   LAYOUT plate: title + method left, memory diagram right; stacks under 760px. Then section links, then sections */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1512);--ink:light-dark(#10201c,#e4efe9);--mute:light-dark(#4d615b,#9fb5ad);--line:light-dark(#d6e2dd,#24352f);--panel:light-dark(#f3f8f5,#122019);--green:#00463c;--lime:#e6f5c8;--coral:#ff6f59;--warnbg:light-dark(#fff0ec,#3a1d17)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.plate{background:var(--green);color:#fff}
+.plate .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,4vw,56px);align-items:center}
+h1{font:700 clamp(34px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
+.plate p{margin:0 0 10px;color:var(--lime);max-width:46ch}
+.plate p strong{color:#fff}
+.legend{display:inline-flex;align-items:center;gap:8px;margin-top:6px;color:#fff;font-size:15px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;background:var(--coral)}
+.mem{background:color-mix(in srgb,#fff 7%,var(--green));border:1px solid color-mix(in srgb,#fff 22%,var(--green));border-radius:14px;padding:clamp(16px,2.4vw,26px)}
+.mem h2{font:600 17px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 16px;color:#fff}
+.chain{display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1fr);align-items:start}
+.cell{text-align:center}
+.var{font:600 15px/1.2 "JetBrains Mono",monospace;color:var(--lime);margin-bottom:6px}
+.box{background:#fff;color:var(--green);border-radius:8px;padding:16px 6px;font:600 clamp(15px,1.8vw,19px)/1.1 "JetBrains Mono",monospace;box-shadow:0 3px 0 #002a24}
+.box.end{background:var(--lime)}
+.type{font:400 13px/1.3 "JetBrains Mono",monospace;color:var(--lime);margin-top:8px;white-space:nowrap}
+.arrow{align-self:center;margin-top:20px;height:3px;background:var(--lime);position:relative}
+.arrow::after{content:"";position:absolute;right:-2px;top:-6px;border:7.5px solid transparent;border-left:10px solid var(--lime);border-right:0}
+.reach{margin-top:18px;display:grid;gap:6px;font-size:15px}
+.reach div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
+.reach code{font:600 14px "JetBrains Mono",monospace;background:color-mix(in srgb,#fff 14%,var(--green));color:#fff;padding:1px 7px;border-radius:5px}
+.reach span{color:var(--lime)}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px);scrollbar-width:none}
+nav a{flex:none;color:var(--ink);text-decoration:none;font-weight:600;font-size:15px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center}
+nav a:hover,nav a:focus-visible{background:var(--panel);outline:2px solid var(--green);outline-offset:1px}
+main .wrap{max-width:980px}
+.sec{padding-block:clamp(26px,4vw,48px);border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+h2{font:700 clamp(28px,3.6vw,38px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 18px;display:flex;align-items:center;gap:14px}
+.num{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:10px;background:var(--green);color:#fff;font-size:22px}
+h3{font:600 20px/1.25 "Inter Tight",Inter,sans-serif;margin:30px 0 10px}
+p,li{max-width:70ch}
+ul{padding-left:22px}
+code{font-family:"JetBrains Mono",monospace;font-size:.92em;overflow-wrap:anywhere}
+p code,li code,td code{background:var(--panel);border:1px solid var(--line);padding:0 5px;border-radius:4px}
+.code{position:relative;margin:10px 0 18px;background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.code pre{margin:0;padding:16px 18px;overflow-x:auto;font:14px/1.6 "JetBrains Mono",monospace}
+.code pre code{overflow-wrap:normal;white-space:pre}
+.w{display:inline-block;min-width:100%;background:var(--warnbg);box-shadow:-18px 0 0 var(--warnbg),inset 3px 0 0 var(--coral);margin-left:0;padding-left:0}
+.copy{position:absolute;top:8px;right:8px;font:600 13px Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:6px 12px;min-height:34px;cursor:pointer}
+.copy:hover,.copy:focus-visible{border-color:var(--green);outline:2px solid var(--green)}
+.scroll{overflow-x:auto;margin:10px 0 18px}
+table{border-collapse:collapse;min-width:min(100%,420px)}
+th,td{text-align:left;padding:8px 14px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+strong{font-weight:600}
+footer{color:var(--mute);font-size:14px}
+@media(max-width:760px){.plate .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 8px 6px 0}.code pre{font-size:13px;padding:14px}.chain{grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr) 22px minmax(0,1fr)}.type{white-space:normal}}
+@media(prefers-reduced-motion:no-preference){.copy{transition:background .15s}}
+</style>
+</head>
+<body>
+<header class="plate band">
+<div class="wrap">
+<div>
+<h1>Fiche de révision B6</h1>
+<p>Les squelettes de code qui reviennent dans les TP : pointeurs, listes chaînées, threads et mutex, bits, réseau.</p>
+<p><strong>Méthode :</strong> lire, cacher, réécrire sur une feuille blanche, comparer. Recommencer jusqu'à ce que ce soit identique.</p>
+<span class="legend"><i></i>Lignes en rouge : les pièges du test diagnostique</span>
+</div>
+<figure class="mem" aria-label="Schéma de la mémoire : pp pointe vers p, qui pointe vers a">
+<h2>La règle qui débloque tout : chaque * fait avancer d'une case</h2>
+<div class="chain">
+<div class="cell"><div class="var">pp</div><div class="box">&amp;p</div><div class="type">int **</div></div>
+<div class="arrow" aria-hidden="true"></div>
+<div class="cell"><div class="var">p</div><div class="box">&amp;a</div><div class="type">int *</div></div>
+<div class="arrow" aria-hidden="true"></div>
+<div class="cell"><div class="var">a</div><div class="box end">7</div><div class="type">int</div></div>
+</div>
+<div class="reach">
+<div><code>*pp</code><span>désigne</span><code>p</code></div>
+<div><code>**pp</code><span>=</span><code>*p</code><span>désigne</span><code>a</code></div>
+<div><span>&amp; ajoute une étoile au type, * en enlève une.</span></div>
+</div>
+</figure>
+</div>
+</header>
+<nav aria-label="Sections"><div class="wrap"><a href="#pointeurs">Pointeurs</a><a href="#listes-chainees">Listes chaînées</a><a href="#threads-et-mutex">Threads et mutex</a><a href="#bits">Bits</a><a href="#reseau">Réseau</a></div></nav>
+<main class="band" style="padding-block:0"><div class="wrap">
+<section class="sec" id="pointeurs"><h2><span class="num">0</span>Pointeurs (la base de tout)</h2>
+<p>Une fonction reçoit TOUJOURS une <strong>copie</strong> de ses arguments.<br>Pour modifier une variable de l'appelant → lui passer <strong>son adresse</strong>.</p>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>void change(int *x)
+{
+    *x = 5;          // écrit 5 À L'ADRESSE contenue dans x
+}
+// appel : change(&amp;a);</code></pre></div>
+<p>Avec <code>int a = 7;  int *p = &amp;a;</code> :</p>
+<div class="scroll"><table><thead><tr><th>Écriture</th><th>Type</th><th>Sens</th></tr></thead><tbody><tr><td><code>a</code></td><td><code>int</code></td><td>la valeur 7</td></tr><tr><td><code>&amp;a</code></td><td><code>int *</code></td><td>l'adresse de <code>a</code></td></tr><tr><td><code>p</code></td><td><code>int *</code></td><td>une adresse (celle de <code>a</code>)</td></tr><tr><td><code>*p</code></td><td><code>int</code></td><td>la valeur <strong>à</strong> cette adresse (7)</td></tr><tr><td><code>*p = 9;</code></td><td></td><td>modifie <code>a</code></td></tr><tr><td><code>p = NULL;</code></td><td></td><td>modifie seulement <code>p</code>, pas <code>a</code></td></tr></tbody></table></div>
+<p>Règle des types : <code>&amp;</code> <strong>ajoute</strong> une étoile, <code>*</code> en <strong>enlève</strong> une.<br>Pour modifier un <code>struct node *list</code> dans une fonction → passer <code>&amp;list</code> (type <code>struct node **</code>), et écrire <code>*head = ...</code> dans la fonction.</p>
+</section>
+<section class="sec" id="listes-chainees"><h2><span class="num">1</span>Listes chaînées</h2>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>struct node
+{
+    int value;
+    struct node *next;
+};</code></pre></div>
+<h3>1.1 Parcourir (lecture seule → pas de <code>**</code>)</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>const struct node *cur = head;
+<span class="w">while (cur != NULL)                 // ⚠️ cur, pas cur-&gt;next (sinon on rate le dernier)</span>
+{
+    /* utiliser cur-&gt;value */
+    cur = cur-&gt;next;
+}</code></pre></div>
+<h3>1.2 Renvoyer un résultat par paramètre de sortie</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>int f(const struct node *head, int *out)
+{
+    if (head == NULL)
+        return -1;
+<span class="w">    *out = head-&gt;value;             // ⚠️ *out = ... (écrire À l'adresse), pas out = ...</span>
+    return 0;
+}
+<span class="w">// appel :  int res;  f(list, &amp;res);    // ⚠️ &amp;res</span></code></pre></div>
+<h3>1.3 Ajouter en tête (la tête change → <code>**</code>)</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>int push_front(struct node **head, int v)
+{
+    struct node *n = malloc(sizeof(struct node));
+    if (n == NULL)
+        return -1;
+    n-&gt;value = v;
+    n-&gt;next = *head;
+<span class="w">    *head = n;                      // ⚠️ *head : modifie la variable de l'appelant</span>
+    return 0;
+}
+// appel :  push_front(&amp;list, 5);</code></pre></div>
+<h3>1.4 Ajouter en fin</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>int push_back(struct node **head, int v)
+{
+    struct node *n = malloc(sizeof(struct node));
+    if (n == NULL)
+        return -1;
+    n-&gt;value = v;
+<span class="w">    n-&gt;next = NULL;                 // ⚠️ ne jamais oublier</span>
+<span class="w">    if (*head == NULL)              // ⚠️ *head == NULL = liste vide</span>
+    {
+        *head = n;
+        return 0;
+    }
+    struct node *cur = *head;
+    while (cur-&gt;next != NULL)       // ici on VEUT s'arrêter SUR le dernier
+        cur = cur-&gt;next;
+    cur-&gt;next = n;
+    return 0;
+}</code></pre></div>
+<h3>1.5 Supprimer le premier nœud qui vérifie une condition (<code>prev</code> / <code>cur</code>)</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>struct node *prev = NULL;
+struct node *cur = *head;
+while (cur != NULL &amp;&amp; cur-&gt;value != v)   // arrêt = trouvé OU fin
+{
+    prev = cur;
+    cur = cur-&gt;next;
+}
+if (cur == NULL)
+    return 1;                       // pas trouvé (ou liste vide)
+if (prev == NULL)
+    *head = cur-&gt;next;              // c'était la tête
+else
+    prev-&gt;next = cur-&gt;next;         // on "saute" cur
+<span class="w">free(cur);                          // ⚠️ free APRÈS avoir raccroché</span>
+return 0;</code></pre></div>
+<h3>1.6 Libérer toute la liste</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>while (head != NULL)
+{
+<span class="w">    struct node *next = head-&gt;next; // ⚠️ sauver AVANT free</span>
+    free(head);
+    head = next;
+}</code></pre></div>
+<p>Règle <code>free</code> : on ne libère <strong>que</strong> ce qui vient de <code>malloc</code>/<code>calloc</code>/<code>realloc</code>, <strong>une seule fois</strong>.<br>Jamais une variable locale (<code>struct node b = {...};</code>).</p>
+</section>
+<section class="sec" id="threads-et-mutex"><h2><span class="num">2</span>Threads et mutex</h2>
+<h3>2.1 Les 6 fonctions</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>pthread_mutex_init(&amp;lock, NULL);              // avant de créer les threads
+pthread_mutex_lock(&amp;lock);
+pthread_mutex_unlock(&amp;lock);
+pthread_mutex_destroy(&amp;lock);                 // après tous les join
+
+pthread_create(&amp;th, NULL, worker, arg);       // arg est un void *
+pthread_join(th, NULL);</code></pre></div>
+<p>Compilation : <code>gcc -Wall -Wextra -Werror -std=c99 -pthread</code></p>
+<h3>2.2 Squelette worker + struct d'arguments + create/join</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>#include &lt;pthread.h&gt;
+#include &lt;stdio.h&gt;
+
+#define N 4
+
+struct args
+{
+    pthread_mutex_t *lock;   // partagé  -&gt; pointeur
+    long *total;             // partagé  -&gt; pointeur
+    int id;                  // propre à chaque thread
+};
+
+void *worker(void *arg)
+{
+    struct args *a = arg;            // 1. récupérer le bon type
+    pthread_mutex_lock(a-&gt;lock);     // 2. verrouiller
+    *a-&gt;total += a-&gt;id;              // 3. section critique (la plus courte possible)
+<span class="w">    pthread_mutex_unlock(a-&gt;lock);   // 4. déverrouiller ⚠️ sur TOUS les chemins (même un return d'erreur)</span>
+    return NULL;
+}
+
+int main(void)
+{
+    pthread_t th[N];
+<span class="w">    struct args args[N];             // ⚠️ UNE struct par thread</span>
+    pthread_mutex_t lock;
+    long total = 0;
+
+    pthread_mutex_init(&amp;lock, NULL);
+
+    int i = 0;
+    while (i &lt; N)                    // 1) créer TOUS les threads
+    {
+        args[i].lock = &amp;lock;
+        args[i].total = &amp;total;
+        args[i].id = i;
+        pthread_create(&amp;th[i], NULL, worker, &amp;args[i]);
+        i++;
+    }
+    i = 0;
+    while (i &lt; N)                    // 2) PUIS les attendre tous
+    {
+        pthread_join(th[i], NULL);
+        i++;
+    }
+
+    pthread_mutex_destroy(&amp;lock);
+    printf("%ld\n", total);
+    return 0;
+}</code></pre></div>
+<h3>2.3 Si une création échoue (exigé dans tous les TP)</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>size_t created = 0;
+int err = 0;
+while (created &lt; n &amp;&amp; err == 0)
+{
+    if (pthread_create(&amp;th[created], NULL, worker, &amp;args[created]) != 0)
+        err = 1;
+    else
+        created++;
+}
+size_t j = 0;
+while (j &lt; created)                 // on attend SEULEMENT ceux créés
+{
+    pthread_join(th[j], NULL);
+    j++;
+}
+/* libérer les tableaux, puis return err ? 42 : 0; */</code></pre></div>
+<h3>2.4 Attendre une condition (variable de condition)</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>// Thread qui attend :
+pthread_mutex_lock(&amp;m);
+<span class="w">while (!condition)                  // ⚠️ WHILE, jamais if</span>
+    pthread_cond_wait(&amp;c, &amp;m);      // relâche m pendant l'attente, le reprend au réveil
+/* ici : condition vraie ET m verrouillé */
+pthread_mutex_unlock(&amp;m);
+
+// Thread qui rend la condition vraie :
+pthread_mutex_lock(&amp;m);
+/* modifier l'état partagé */
+pthread_cond_signal(&amp;c);            // broadcast si plusieurs sortes d'attentes
+pthread_mutex_unlock(&amp;m);</code></pre></div>
+<p>Règles mutex :</p>
+<ul><li><strong>Tester ET modifier</strong> une donnée partagée sous <strong>le même</strong> verrou (<code>if (balance &gt;= x) balance -= x;</code>).</li><li>Jamais de verrou pendant un <code>sleep</code>, jamais de sortie de fonction sans <code>unlock</code>.</li></ul>
+</section>
+<section class="sec" id="bits"><h2><span class="num">3</span>Bits</h2>
+<h3>3.1 Hexadécimal : 1 chiffre hex = 4 bits</h3>
+<div class="scroll"><table><thead><tr><th>hex</th><th>bin</th><th>hex</th><th>bin</th><th>hex</th><th>bin</th><th>hex</th><th>bin</th></tr></thead><tbody><tr><td>0</td><td>0000</td><td>4</td><td>0100</td><td>8</td><td>1000</td><td>C (12)</td><td>1100</td></tr><tr><td>1</td><td>0001</td><td>5</td><td>0101</td><td>9</td><td>1001</td><td>D (13)</td><td>1101</td></tr><tr><td>2</td><td>0010</td><td>6</td><td>0110</td><td>A (10)</td><td>1010</td><td>E (14)</td><td>1110</td></tr><tr><td>3</td><td>0011</td><td>7</td><td>0111</td><td>B (11)</td><td>1011</td><td>F (15)</td><td>1111</td></tr></tbody></table></div>
+<p><code>0x</code> = « ce qui suit est en hexadécimal ». <code>0x2C</code> → <code>2</code> <code>C</code> → <code>0010 1100</code>.</p>
+<h3>3.2 Les 5 formules</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>(x &gt;&gt; n) &amp; 1                          // LIRE le bit n        (0 ou 1)
+x | (1u &lt;&lt; n)                         // METTRE à 1 le bit n
+x &amp; ~(1u &lt;&lt; n)                        // METTRE à 0 le bit n
+x ^ (1u &lt;&lt; n)                         // INVERSER le bit n
+(x &gt;&gt; start) &amp; ((1u &lt;&lt; count) - 1)    // EXTRAIRE count bits à partir de start</code></pre></div>
+<ul><li><code>1u &lt;&lt; n</code> = le <strong>masque</strong> : seul le bit n vaut 1.</li><li><code>(1u &lt;&lt; count) - 1</code> = <code>count</code> bits à 1 (ex. count = 3 → <code>0111</code>).</li><li>⚠️ Bits numérotés <strong>à partir de 0</strong>, depuis la droite.</li></ul>
+<h3>3.3 Bitset (bit i dans un tableau d'octets)</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>size_t byte = i / 8;
+size_t pos  = i % 8;
+lire :        (data[byte] &gt;&gt; pos) &amp; 1
+mettre à 1 :  data[byte] |= (uint8_t)(1u &lt;&lt; pos);
+mettre à 0 :  data[byte] &amp;= (uint8_t)~(1u &lt;&lt; pos);
+taille : (size + 7) / 8 octets   (calloc pour avoir des 0)</code></pre></div>
+<h3>3.4 Packing (champ rangé à partir du bit <code>offset</code>)</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>packed |= (uint32_t)champ &lt;&lt; offset;                  // ranger
+champ = (packed &gt;&gt; offset) &amp; ((1u &lt;&lt; largeur) - 1);   // relire</code></pre></div>
+</section>
+<section class="sec" id="reseau"><h2><span class="num">4</span>Réseau : read/write peuvent traiter MOINS que demandé</h2>
+<h3>4.1 Écrire TOUT le buffer</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>size_t sent = 0;
+while (sent &lt; len)
+{
+    ssize_t r = write(fd, buf + sent, len - sent);
+    if (r == -1)
+        return -1;
+    sent += r;
+}
+return 0;</code></pre></div>
+<h3>4.2 Lire jusqu'à la fin, buffer qui grandit</h3>
+<div class="code"><button type="button" class="copy" aria-label="Copier ce code">Copier</button><pre><code>char *res = NULL;
+size_t size = 0;
+char buf[1024];
+ssize_t r = read(fd, buf, sizeof(buf));
+while (r &gt; 0)                       // 0 = connexion fermée, -1 = erreur
+{
+    char *tmp = realloc(res, size + r);
+    if (tmp == NULL)
+    {
+<span class="w">        free(res);                  // ⚠️ realloc via tmp, sinon on perd res</span>
+        return NULL;
+    }
+    res = tmp;
+    memcpy(res + size, buf, r);
+    size += r;
+    r = read(fd, buf, sizeof(buf));
+}
+if (r == -1)
+{
+    free(res);
+    return NULL;
+}
+*len = size;
+return res;</code></pre></div>
+</section>
+<footer class="sec"><p>Squelettes compilés et testés avec <code>gcc -Wall -Wextra -Werror -std=c99 -pthread -fsanitize=address</code> (listes, threads, bits). Les boucles réseau sont à tester sur un vrai socket.</p></footer>
+</div></main>
+<script>
+{
+  const blocks = document.querySelectorAll('.code');
+  blocks.forEach(b => {
+    const btn = b.querySelector('.copy');
+    btn.addEventListener('click', async () => {
+      const txt = b.querySelector('code').textContent;
+      try { await navigator.clipboard.writeText(txt); btn.textContent = 'Copié'; }
+      catch (e) { btn.textContent = 'Copie refusée'; }
+      setTimeout(() => { btn.textContent = 'Copier'; }, 1600);
+    });
+  });
+}
+</script>
+</body>
+</html>
+

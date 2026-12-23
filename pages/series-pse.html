@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche PSE – Séries génératrices & séries entières</title>
+<style>
+:root{--bg:#fdf8f3;--card:#fff;--ink:#2b2a33;--mut:#6b6877;--pk:#f9d5e0;--bl:#d6e6fb;--gr:#d8f0de;--yl:#fdf0c4;--pu:#e6dcf7;--bd:#e7ddd2;--ac:#c2456b;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1b22;--card:#26252e;--ink:#f1eef6;--mut:#a9a5b8;--pk:#4a2a37;--bl:#27384f;--gr:#274034;--yl:#4a4224;--pu:#3b3052;--bd:#3a3846;--ac:#ff8fb0}}
+:root[data-theme="dark"]{--bg:#1c1b22;--card:#26252e;--ink:#f1eef6;--mut:#a9a5b8;--pk:#4a2a37;--bl:#27384f;--gr:#274034;--yl:#4a4224;--pu:#3b3052;--bd:#3a3846;--ac:#ff8fb0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Nunito','Segoe UI',system-ui,sans-serif;line-height:1.5;padding:16px;max-width:760px;margin-inline:auto}
+h1{font-size:1.5rem;text-align:center;margin:8px 0 2px}
+.sub{text-align:center;color:var(--mut);font-size:.85rem;margin-bottom:18px}
+h2{font-size:1.1rem;margin:26px 0 10px;color:var(--ac)}
+.card{border-radius:16px;padding:12px 14px;margin:10px 0;border:1px solid var(--bd)}
+.pk{background:var(--pk)}.bl{background:var(--bl)}.gr{background:var(--gr)}.yl{background:var(--yl)}.pu{background:var(--pu)}
+.t{font-weight:800;font-size:.8rem;letter-spacing:.05em;text-transform:uppercase;margin-bottom:6px}
+.f{font-family:'Cambria Math','STIX Two Math',Georgia,serif;font-size:1.02rem;margin:4px 0;overflow-x:auto}
+ul{margin:4px 0;padding-left:18px}li{margin:3px 0}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{border:1px solid var(--bd);padding:6px;text-align:center}
+th{background:var(--card)}
+.wrap{overflow-x:auto}
+.warn{border-left:5px solid var(--ac)}
+.tip{font-size:.85rem;color:var(--mut)}
+.row{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;margin:8px 0;font-size:.85rem}
+.b{background:var(--card);border:1.5px solid var(--ac);border-radius:10px;padding:5px 9px}
+</style>
+</head>
+<body>
+<h1>🎲 PSE : séries génératrices & séries entières</h1>
+<div class="sub">S3 · Epita · fiche à recopier ✍️ (une couleur = un type d’info)</div>
+
+<div class="card yl"><div class="t">🎨 Code couleur pour GoodNotes</div>
+🩷 rose = définitions · 💙 bleu = théorèmes · 💚 vert = méthodes · 💜 violet = lois usuelles · ❗ = pièges</div>
+
+<h2>① Fonction génératrice (cas fini)</h2>
+<div class="card pk"><div class="t">Définition</div>
+X à valeurs dans ⟦0,n⟧, pₖ = P(X=k)
+<div class="f">G<sub>X</sub>(t) = E(tˣ) = Σₖ₌₀ⁿ pₖ tᵏ = p₀ + p₁t + … + pₙtⁿ</div>
+<ul><li>C’est un <b>polynôme</b> : les coefficients = la loi</li>
+<li>G<sub>X</sub> = G<sub>Y</sub> ⇒ X et Y ont la <b>même loi</b></li></ul></div>
+
+<div class="card bl"><div class="t">Théorème 1.1 – espérance & variance</div>
+<div class="f">G<sub>X</sub>(1) = 1</div>
+<div class="f">E(X) = G′<sub>X</sub>(1)</div>
+<div class="f">Var(X) = G″<sub>X</sub>(1) + G′<sub>X</sub>(1) − (G′<sub>X</sub>(1))²</div>
+<div class="tip">Astuce : G″(1) = E(X(X−1)) = E(X²) − E(X)</div></div>
+
+<div class="card bl"><div class="t">Théorème 1.2 – somme</div>
+<div class="f">X, Y <b>indépendantes</b> ⇒ G<sub>X+Y</sub> = G<sub>X</sub> × G<sub>Y</sub></div>
+<div class="card warn" style="background:var(--card)">❗ Sans indépendance c’est faux. Contre-exemple : Y = X (Bernoulli).</div></div>
+
+<div class="card gr"><div class="t">🛠 Méthode : retrouver la loi depuis G</div>
+<ol style="margin:4px 0;padding-left:18px"><li>Développer G en polynôme (ou série)</li><li>Lire le coefficient de tᵏ = P(X=k)</li><li>Vérifier : somme des coefficients = 1</li></ol>
+Ex : G = (0,5+0,4t+0,1t²)(0,5+0,5t) = 0,25 + 0,45t + 0,25t² + 0,05t³</div>
+
+<div class="card gr"><div class="t">🛠 Méthode : E et Var via G</div>
+Calculer G′ puis G″ → évaluer en <b>t = 1</b> → appliquer les formules.<br>
+Ex : G = 0,5t+0,4t²+0,1t³ → G′(1)=1,6 ; G″(1)=1,4 → Var = 1,4+1,6−1,6² = 0,44</div>
+
+<h2>② Séries entières</h2>
+<div class="card pk"><div class="t">Définition</div>
+<div class="f">Σ aₙxⁿ , f(x) = Σₙ₌₀^∞ aₙxⁿ</div>
+Converge toujours en x = 0 (vers a₀). Domaine de convergence = D<sub>f</sub>.</div>
+
+<div class="card bl"><div class="t">Théorème 2.1 – rayon de convergence R</div>
+<div class="row"><span class="b">diverge</span>← −R ——— 0 ——— R →<span class="b">diverge</span></div>
+<div class="row"><span class="b">converge absolument sur ]−R, R[</span></div>
+<ul><li>|x| &lt; R ⇒ converge absolument</li><li>|x| &gt; R ⇒ diverge</li>
+<li>R = 0 : D<sub>f</sub> = {0} · R = +∞ : D<sub>f</sub> = ℝ</li>
+<li>❗ En x = ±R : <b>cas par cas</b>, pas de théorème général</li></ul></div>
+
+<div class="card bl"><div class="t">Théorème 2.2 – d’Alembert (séries entières)</div>
+aₙ ≠ 0 à partir d’un rang, lim |aₙ₊₁|/|aₙ| = ℓ
+<div class="wrap"><table><tr><th>ℓ</th><th>ℓ ∈ ℝ*₊</th><th>ℓ = 0</th><th>ℓ = +∞</th></tr><tr><td><b>R</b></td><td>1/ℓ</td><td>+∞</td><td>0</td></tr></table></div></div>
+
+<div class="card gr"><div class="t">🛠 Méthode : trouver R</div>
+Calculer |aₙ₊₁|/|aₙ| → limite ℓ → table ci-dessus.<br>
+Ex : aₙ = 1 ⇒ ℓ = 1 ⇒ R = 1 · aₙ = 1/n! ⇒ ℓ = lim 1/(n+1) = 0 ⇒ R = +∞</div>
+
+<div class="card bl"><div class="t">Théorème 2.3 – continuité, dérivation, intégration (R &gt; 0)</div>
+<ul><li>f continue sur ]−R, R[</li>
+<li>Séries dérivée et intégrée ont le <b>même R</b></li></ul>
+<div class="f">f′(x) = Σₙ₌₁ n aₙ xⁿ⁻¹</div>
+<div class="f">∫₀ˣ f(t)dt = Σₙ₌₀ aₙ xⁿ⁺¹/(n+1)</div>
+<div class="f">aₖ = f⁽ᵏ⁾(0) / k!</div>
+<div class="tip">Se manipule comme un polynôme… mais seulement pour x ∈ ]−R, R[</div></div>
+
+<div class="card pu"><div class="t">Séries à connaître (les seules au programme)</div>
+<div class="f">Σ xⁿ = 1/(1−x) &nbsp; (|x| &lt; 1, R = 1)</div>
+<div class="f">Σ xⁿ⁺¹/(n+1) = −ln(1−x) ⇒ ln(1−x) = −Σₙ₌₁ xⁿ/n</div>
+<div class="f">Σₙ₌₁ n xⁿ⁻¹ = 1/(1−x)² = Σₙ₌₀ (n+1)xⁿ</div>
+<div class="f">Σ xⁿ/n! = eˣ &nbsp; (x ∈ ℝ, R = +∞)</div>
+<div class="tip">Intégrer ou dériver la géométrique donne les 2 suivantes.</div></div>
+
+<div class="card gr"><div class="t">🛠 Méthode : prouver Σxⁿ/n! = eˣ</div>
+f = Σxⁿ/n! → f′ = f → y′ − y = 0 → f(x) = k eˣ → f(0) = 1 ⇒ k = 1</div>
+
+<h2>③ Variable aléatoire entière infinie</h2>
+<div class="card pk"><div class="t">Loi & espérance</div>
+X(Ω) ⊂ ℕ, Σ P(X=n) = 1 (série convergente)
+<div class="f">P(X∈A) = Σ<sub>n∈A</sub> P(X=n)</div>
+<div class="f">E(X) = Σ n P(X=n) &nbsp; Var(X) = Σ (n−E(X))² P(X=n)</div>
+<ul><li>Σ nP(X=n) diverge ⇒ ni E ni Var</li><li>E existe mais pas Var possible</li></ul></div>
+
+<div class="card bl"><div class="t">Propriétés E / Var</div>
+E(aX+b) = aE(X)+b · E(X+Y) = E(X)+E(Y)<br>
+Var(aX+b) = a²Var(X) · Var(X) = E(X²) − E(X)²<br>
+Var(X+Y) = Var(X)+Var(Y) si <b>indépendantes</b></div>
+
+<div class="card pk"><div class="t">Série génératrice (cas infini)</div>
+<div class="f">G<sub>X</sub>(t) = Σₙ₌₀^∞ tⁿ P(X=n)</div>
+<ul><li>R ≥ 1 · G continue sur [−1,1] · G(1) = 1 · C^∞ sur ]−1,1[</li>
+<li>X, Y indépendantes ⇒ G<sub>X+Y</sub> = G<sub>X</sub>G<sub>Y</sub></li></ul></div>
+
+<div class="card bl"><div class="t">Théorème 3.1</div>
+Si <b>R &gt; 1</b> pour la série génératrice, alors E et Var existent et :
+<div class="f">E(X) = G′(1) &nbsp; Var(X) = G″(1) + G′(1) − G′(1)²</div></div>
+
+<h2>④ Lois usuelles 💜</h2>
+<div class="wrap"><table>
+<tr><th>Loi</th><th>P(X=n)</th><th>G(t)</th><th>E</th><th>Var</th></tr>
+<tr><td>Bernoulli(p)</td><td>P(1)=p</td><td>(1−p)+pt</td><td>p</td><td>p(1−p)</td></tr>
+<tr><td>Binomiale B(n,p)</td><td>C(n,k)pᵏ(1−p)ⁿ⁻ᵏ</td><td>((1−p)+pt)ⁿ</td><td>np</td><td>np(1−p)</td></tr>
+<tr><td>Géométrique(p) n≥1</td><td>(1−p)ⁿ⁻¹p</td><td>pt/(1−qt), q=1−p</td><td>1/p</td><td>(1−p)/p²</td></tr>
+<tr><td>Poisson(λ) n≥0</td><td>e⁻λ λⁿ/n!</td><td>e<sup>λ(t−1)</sup></td><td>λ</td><td>λ</td></tr>
+</table></div>
+
+<div class="card gr"><div class="t">🛠 Méthode : G d’une géométrique</div>
+G = Σ p qⁿ⁻¹ tⁿ = pt Σ (qt)ⁿ⁻¹ = pt/(1−qt) (série géométrique de raison qt)<br>
+G′ = (1−q)/(1−qt)² ⇒ E = 1/p<br>
+G″ = 2q(1−q)/(1−qt)³ ⇒ G″(1) = 2(1−p)/p² ⇒ Var = (1−p)/p²</div>
+
+<div class="card gr"><div class="t">🛠 Méthode : Poisson</div>
+e<sup>λt</sup> = Σ (λt)ⁿ/n! ⇒ G = Σ e⁻λ λⁿ/n! tⁿ ⇒ P(X=n) lu dans les coefficients<br>
+G′ = λe<sup>λ(t−1)</sup> ⇒ E = λ · G″ = λ²e<sup>λ(t−1)</sup> ⇒ Var = λ² + λ − λ² = λ</div>
+
+<div class="card gr"><div class="t">🛠 Méthode : P(X ≥ k) en géométrique</div>
+Factoriser (1−q)q^(k−1) × (1 + q + q² + …) = (1−q)q^(k−1) × 1/(1−q)<br>
+<div class="f">P(X ≥ k) = q^(k−1) = (1−p)^(k−1)</div></div>
+
+<div class="card warn yl"><div class="t">❗ Pièges à retenir</div>
+<ul><li>Dériver G puis évaluer en <b>1</b> (pas en 0)</li>
+<li>Produit des G : indépendance obligatoire</li>
+<li>Géométrique : n commence à <b>1</b> (X(Ω) = ℕ*)</li>
+<li>Série entière : toujours préciser x ∈ ]−R, R[</li>
+<li>Coquille du cours : Var géométrique = G″(1) + <b>G′(1)</b> − G′(1)²</li></ul></div>
+</body>
+</html>

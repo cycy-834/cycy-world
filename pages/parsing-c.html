@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Fiche TP parsing : données structurées en C</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef3f8;--surface:#ffffff;--ink:#12203a;--muted:#55657f;--line:#d5deea;
+  --teal:#0b8f7e;--teal-bg:#dff5f0;--amber:#b86e00;--amber-bg:#fdf0d5;--red:#c9363b;--red-bg:#fde6e6;--blue:#2f5fd0;--blue-bg:#e3ebfd;
+  --code-bg:#12203a;--code-ink:#e8eefc;
+  --head:"Bricolage Grotesque",system-ui,sans-serif;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1626;--surface:#16213a;--ink:#e8eefc;--muted:#9fb0cf;--line:#2a3a5c;
+    --teal:#3fd2bd;--teal-bg:#123a3a;--amber:#f2b64a;--amber-bg:#3a2d10;--red:#ff7a7f;--red-bg:#3d1a20;--blue:#8fb0ff;--blue-bg:#1c2c54;
+    --code-bg:#0a1120;--code-ink:#e8eefc;color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1626;--surface:#16213a;--ink:#e8eefc;--muted:#9fb0cf;--line:#2a3a5c;
+  --teal:#3fd2bd;--teal-bg:#123a3a;--amber:#f2b64a;--amber-bg:#3a2d10;--red:#ff7a7f;--red-bg:#3d1a20;--blue:#8fb0ff;--blue-bg:#1c2c54;
+  --code-bg:#0a1120;--code-ink:#e8eefc;color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px);}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif;}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1,h2,h3{font-family:var(--head);line-height:1.15;margin:0}
+h1{font-size:clamp(30px,8vw,46px);font-weight:800;letter-spacing:-.02em}
+h2{font-size:24px;font-weight:700;margin:38px 0 6px}
+h3{font-size:17px;font-weight:700;margin-bottom:4px}
+p{margin:6px 0}
+.lead{color:var(--muted);font-size:17px;margin-top:10px}
+.hero{padding:18px 0 6px}
+.pill{display:inline-block;background:var(--amber-bg);color:var(--amber);font-weight:600;border-radius:99px;padding:3px 12px;font-size:14px;margin-bottom:12px}
+.sub{color:var(--muted);margin:0 0 14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.grid{display:grid;gap:12px}
+@media(min-width:620px){.grid.two{grid-template-columns:1fr 1fr}}
+code{font-family:var(--mono);font-size:.9em;background:var(--blue-bg);color:var(--blue);padding:1px 6px;border-radius:6px}
+/* pipeline */
+.flow{list-style:none;margin:14px 0 0;padding:0;position:relative}
+.flow li{display:flex;gap:14px;padding:0 0 18px;position:relative}
+.flow li:not(:last-child)::before{content:"";position:absolute;left:19px;top:40px;bottom:0;width:3px;background:var(--line);border-radius:2px}
+.flow .n{flex:none;width:40px;height:40px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;font:700 18px var(--head)}
+:root[data-theme="dark"] .flow .n{color:#04201c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .flow .n{color:#04201c}}
+.flow .t{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1}
+.flow .t b{font-family:var(--head);font-size:17px}
+.flow .t span{display:block;color:var(--muted);font-size:15px}
+.flow .fn{font-family:var(--mono);font-size:13px;color:var(--blue)}
+/* compare */
+.then{border-left:5px solid var(--amber)}
+.now{border-left:5px solid var(--teal)}
+/* svg tree */
+.tree{width:100%;height:auto;display:block}
+.tree text{font-family:var(--mono);font-size:13px;fill:var(--ink)}
+.tree .lbl{font-size:11.5px;fill:var(--muted)}
+.tree line,.tree path{stroke:var(--muted);stroke-width:1.6;fill:none}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px}
+.legend span{border-radius:8px;padding:3px 10px;font-weight:600}
+/* code */
+pre{margin:10px 0 0;background:var(--code-bg);color:var(--code-ink);border-radius:14px;padding:14px 0;overflow-x:auto;font:13.5px/1.6 var(--mono)}
+pre .l{display:block;padding:0 14px 0 14px;white-space:pre;min-width:max-content}
+pre .l.k{background:rgba(63,210,189,.14);border-left:4px solid #3fd2bd;padding-left:10px}
+pre .c{color:#8aa0c8}
+.marks{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.marks li{display:flex;gap:10px;align-items:flex-start}
+.marks i{flex:none;width:24px;height:24px;border-radius:50%;background:var(--teal);color:#fff;font:700 13px var(--head);display:grid;place-items:center;font-style:normal;margin-top:1px}
+/* ownership */
+.own{display:grid;gap:10px}
+.ok,.ko{border-radius:12px;padding:10px 14px;font-size:15px}
+.ok{background:var(--teal-bg);border:1px solid var(--teal)}
+.ko{background:var(--red-bg);border:1px solid var(--red)}
+.ok b{color:var(--teal)}.ko b{color:var(--red)}
+.box{font-family:var(--mono);font-size:13px;background:var(--surface);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin-top:8px}
+.box .in{border:2px dashed var(--teal);border-radius:8px;padding:6px 10px;margin-top:6px}
+/* pitfalls */
+.pit{display:grid;gap:10px;margin-top:10px}
+.pit .card{border-left:5px solid var(--red)}
+.pit h3{color:var(--red);font-size:16px}
+.pit p{font-size:15px;color:var(--muted)}
+/* timeline */
+.tl{display:grid;gap:10px;margin-top:10px}
+@media(min-width:620px){.tl{grid-template-columns:repeat(4,1fr)}}
+.tl .card{border-top:5px solid var(--blue)}
+.tl small{color:var(--blue);font-weight:700}
+/* checklist */
+.chk{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:8px}
+.chk label{display:flex;gap:12px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px;cursor:pointer}
+.chk input{width:22px;height:22px;flex:none;accent-color:var(--teal);margin-top:1px}
+.chk input:checked+span{text-decoration:line-through;color:var(--muted)}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin-top:12px}
+.bar div{height:100%;width:0;background:var(--teal);transition:width .3s}
+.note{background:var(--amber-bg);border:1px solid var(--amber);color:var(--ink);border-radius:12px;padding:12px 14px;margin-top:14px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+</style>
+</head>
+<body>
+<main>
+
+<header class="hero">
+  <span class="pill">TP en condition d’examen · 20 % de la note</span>
+  <h1>Parser des données structurées en C</h1>
+  <p class="lead">Avec Minimake, tu écrivais le parseur. Ici, une bibliothèque le fait pour toi : ton travail, c’est de bien l’utiliser.</p>
+</header>
+
+<h2>Avant / maintenant</h2>
+<div class="grid two">
+  <div class="card then"><h3>Minimake</h3><p>Tu lisais le texte caractère par caractère, tu écrivais le lexer, puis le parseur.</p></div>
+  <div class="card now"><h3>Ce TP</h3><p>Tu appelles une fonction <code>parse</code>, tu reçois un arbre, tu le parcours et tu le libères.</p></div>
+</div>
+
+<h2>Le déroulé d’un programme</h2>
+<p class="sub">Ces 5 étapes reviennent dans tous les sujets, quelle que soit la bibliothèque.</p>
+<ol class="flow">
+  <li><div class="n">1</div><div class="t"><b>Lire</b><span>Récupérer le texte : fichier ou chaîne.</span><span class="fn">fopen · fread · fclose</span></div></li>
+  <li><div class="n">2</div><div class="t"><b>Parser</b><span>La lib construit l’arbre. Si le format est faux, elle renvoie <code>NULL</code>.</span><span class="fn">cJSON_Parse(txt)</span></div></li>
+  <li><div class="n">3</div><div class="t"><b>Naviguer</b><span>Objet : on entre par une clé. Tableau : par un index.</span><span class="fn">GetObjectItem · ArrayForEach</span></div></li>
+  <li><div class="n">4</div><div class="t"><b>Vérifier le type</b><span>Avant chaque lecture : est-ce bien une chaîne, un nombre, un tableau ?</span><span class="fn">cJSON_IsString · IsNumber · IsArray</span></div></li>
+  <li><div class="n">5</div><div class="t"><b>Libérer</b><span>Un seul appel sur la racine libère tout l’arbre.</span><span class="fn">cJSON_Delete(racine)</span></div></li>
+</ol>
+
+<h2>L’arbre en mémoire</h2>
+<p class="sub">Le texte <code>{"nom":"Tom","notes":[12,15]}</code> devient ceci :</p>
+<div class="card">
+<svg class="tree" viewBox="0 0 340 250" role="img" aria-label="Arbre JSON : un objet racine avec la clé nom (chaîne) et la clé notes (tableau de deux nombres)">
+  <path d="M170 44 L85 100"/><path d="M170 44 L255 100"/>
+  <path d="M255 140 L205 196"/><path d="M255 140 L305 196"/>
+  <rect x="110" y="8" width="120" height="36" rx="10" fill="var(--blue-bg)" stroke="var(--blue)" stroke-width="2"/>
+  <text x="170" y="31" text-anchor="middle">racine { }</text>
+  <rect x="25" y="100" width="120" height="40" rx="10" fill="var(--teal-bg)" stroke="var(--teal)" stroke-width="2"/>
+  <text x="85" y="117" text-anchor="middle">"nom"</text><text x="85" y="133" text-anchor="middle" class="lbl">chaîne : Tom</text>
+  <rect x="195" y="100" width="120" height="40" rx="10" fill="var(--amber-bg)" stroke="var(--amber)" stroke-width="2"/>
+  <text x="255" y="117" text-anchor="middle">"notes"</text><text x="255" y="133" text-anchor="middle" class="lbl">tableau [ ]</text>
+  <rect x="165" y="196" width="80" height="36" rx="10" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>
+  <text x="205" y="219" text-anchor="middle">12</text>
+  <rect x="265" y="196" width="80" height="36" rx="10" fill="var(--surface)" stroke="var(--muted)" stroke-width="2"/>
+  <text x="305" y="219" text-anchor="middle">15</text>
+  <text x="130" y="170" class="lbl">accès par clé</text><text x="165" y="186" class="lbl" display="none">idx</text>
+</svg>
+<div class="legend">
+  <span style="background:var(--blue-bg);color:var(--blue)">objet : clé → valeur</span>
+  <span style="background:var(--amber-bg);color:var(--amber)">tableau : index 0, 1, 2…</span>
+  <span style="background:var(--teal-bg);color:var(--teal)">feuille : chaîne, nombre, booléen, null</span>
+</div>
+</div>
+
+<h2>Le code type</h2>
+<p class="sub">Les lignes vertes sont celles à savoir écrire de tête. L’API exacte change selon la lib vue en cours.</p>
+<pre><code><span class="l">cJSON *racine = cJSON_Parse(txt);</span><span class="l k">if (racine == NULL)</span><span class="l k">{</span><span class="l k">    fprintf(stderr, "JSON invalide\n");</span><span class="l k">    return 1;</span><span class="l k">}</span><span class="l"> </span><span class="l">cJSON *nom = cJSON_GetObjectItem(racine, "nom");</span><span class="l k">if (cJSON_IsString(nom))</span><span class="l k">{</span><span class="l">    printf("%s\n", nom-&gt;valuestring);</span><span class="l k">}</span><span class="l"> </span><span class="l">cJSON *notes = cJSON_GetObjectItem(racine, "notes");</span><span class="l k">if (cJSON_IsArray(notes))</span><span class="l k">{</span><span class="l">    cJSON *n = NULL;</span><span class="l">    cJSON_ArrayForEach(n, notes)</span><span class="l">    {</span><span class="l k">        if (cJSON_IsNumber(n))</span><span class="l">            printf("%d\n", n-&gt;valueint);</span><span class="l">    }</span><span class="l k">}</span><span class="l"> </span><span class="l k">cJSON_Delete(racine);</span></code></pre>
+<ul class="marks">
+  <li><i>1</i><span>Test de <code>NULL</code> juste après le parse.</span></li>
+  <li><i>2</i><span>Test du type avant de lire <code>valuestring</code> ou <code>valueint</code>.</span></li>
+  <li><i>3</i><span>Un seul <code>Delete</code> sur la racine, à la toute fin.</span></li>
+</ul>
+
+<h2>Qui libère quoi ?</h2>
+<div class="own">
+  <div class="box">racine
+    <div class="in">nom → "Tom" <span class="c">(appartient à l’arbre)</span></div>
+    <div class="in">notes → [12, 15]</div>
+  </div>
+  <div class="ok"><b>À faire.</b> Un seul <code>cJSON_Delete(racine)</code> : tout l’arbre disparaît d’un coup.</div>
+  <div class="ko"><b>À éviter.</b> <code>free(nom-&gt;valuestring)</code> : cette chaîne appartient à l’arbre. Double free garanti.</div>
+  <div class="ko"><b>À éviter.</b> Lire <code>nom-&gt;valuestring</code> après le <code>Delete</code>. Si tu en as besoin plus tard, copie-la avant avec <code>strdup</code>.</div>
+</div>
+
+<h2>Les pièges qui coûtent des points</h2>
+<div class="pit">
+  <div class="card"><h3>Parse sans test de NULL</h3><p>Un fichier invalide fait planter la suite du programme.</p></div>
+  <div class="card"><h3>Clé absente ou mauvais type</h3><p>GetObjectItem renvoie NULL si la clé n’existe pas. Lire dedans = segfault.</p></div>
+  <div class="card"><h3>Objet et tableau confondus</h3><p>Objet : par clé. Tableau : par index ou boucle.</p></div>
+  <div class="card"><h3>Fuites mémoire</h3><p>Oublier le Delete ou un fclose. Vérifie avec Valgrind avant de rendre.</p></div>
+  <div class="card"><h3>Lib non liée à la compilation</h3><p>Ajoute le bon flag (<code>-lcjson</code>, <code>-ljson-c</code>…) dans le Makefile ou le CMake.</p></div>
+</div>
+
+<h2>Gérer le temps de l’examen</h2>
+<div class="tl">
+  <div class="card"><small>1. Lire</small><p>Tout le sujet, puis un petit schéma de la structure des données.</p></div>
+  <div class="card"><small>2. Squelette</small><p>Parse + test NULL + Delete. Ça compile : tu as déjà des points.</p></div>
+  <div class="card"><small>3. Étape par étape</small><p>Une clé, puis un tableau, puis le reste. Teste à chaque fois.</p></div>
+  <div class="card"><small>4. Nettoyer</small><p>Valgrind, cas limites (vide, clé absente), relecture.</p></div>
+</div>
+<div class="note">Les noms exacts des fonctions sont dans le CM et dans les headers de la lib : appuie-toi dessus (c’est l’objectif affiché du TP) plutôt que de les inventer.</div>
+
+<h2>Ma checklist avant le jour J</h2>
+<p class="sub" id="prog">0 / 6 validés</p>
+<div class="bar"><div id="fill"></div></div>
+<ul class="chk" id="chk">
+  <li><label><input type="checkbox"><span>Je sais écrire de tête le squelette : parse, test NULL, navigation, Delete.</span></label></li>
+  <li><label><input type="checkbox"><span>Je connais les fonctions de la lib du CM (parse, accès, tests de type, libération).</span></label></li>
+  <li><label><input type="checkbox"><span>Je sais compiler avec la bonne lib (Makefile ou CMake).</span></label></li>
+  <li><label><input type="checkbox"><span>Je sais parcourir des objets et tableaux imbriqués.</span></label></li>
+  <li><label><input type="checkbox"><span>Je sais lancer Valgrind et lire sa sortie.</span></label></li>
+  <li><label><input type="checkbox"><span>J’ai refait les exemples du CM sans regarder la correction.</span></label></li>
+</ul>
+
+</main>
+<script>
+(function(){
+  var boxes=document.querySelectorAll('#chk input');
+  var key='fiche-parsing-checks';
+  var saved=[];
+  try{ saved=JSON.parse(localStorage.getItem(key)||'[]'); }catch(e){ saved=[]; }
+  function update(){
+    var done=0,i,state=[];
+    for(i=0;i<boxes.length;i++){
+      state.push(boxes[i].checked);
+      if(boxes[i].checked){ done++; }
+    }
+    document.getElementById('prog').textContent=done+' / '+boxes.length+' validés';
+    document.getElementById('fill').style.width=(done*100/boxes.length)+'%';
+    try{ localStorage.setItem(key,JSON.stringify(state)); }catch(e){}
+  }
+  for(var i=0;i<boxes.length;i++){
+    if(saved[i]===true){ boxes[i].checked=true; }
+    boxes[i].addEventListener('change',update);
+  }
+  update();
+})();
+</script>
+</body>
+</html>

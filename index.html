@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cycy World</title>
+<style>
+:root{--bg:#fbf7ef;--card:#fff;--ink:#1f2e27;--mut:#66756c;--ac:#1f6f50;--on:#fff;--ln:#e6dfcf}
+@media(prefers-color-scheme:dark){:root{--bg:#111a16;--card:#1a2621;--ink:#eef4ef;--mut:#9fb0a6;--ac:#7fd1ab;--on:#10201a;--ln:#2c3d35}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;line-height:1.4}
+main{max-width:560px;margin:auto;padding:32px 16px}
+h1{margin:0;font-size:2.2rem;text-align:center}p{color:var(--mut)}main>p{text-align:center}
+h3{margin:28px 0 10px;color:var(--ac)}
+.c{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--ln);border-radius:999px;padding:10px 12px;margin-bottom:10px;color:inherit;text-decoration:none}
+a.c:hover,a.c:focus-visible{background:var(--ac);color:var(--on)}
+a.c:hover p,a.c:hover .t,a.c:focus-visible p,a.c:focus-visible .t{color:var(--on)}
+.i{font-size:1.5rem;width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;background:var(--bg)}
+.c div:nth-child(2){flex:1}.c h2{margin:0;font-size:1rem}.c p{margin:0;font-size:.85rem}
+.t{font-size:.9rem;font-weight:700;color:var(--ac);padding-right:6px;white-space:nowrap}
+.soon{border-style:dashed;opacity:.7}
+</style></head><body><main>
+<h1>🪐 Cycy World</h1>
+<p>Tous mes sites au même endroit.</p>
+<div id="sites"></div>
+</main>
+<script>
+// Pour ajouter un site : copie une ligne (cat = sa rubrique). Sans "url", il s'affiche « Bientôt ».
+const sites = [
+  {icone:"🇰🇷", cat:"Perso", nom:"Hangeul Studio", texte:"Mon site autour du coréen.", url:"https://cycy-834.github.io/Hangeul-studio/"},
+  {icone:"🚗", cat:"Perso", nom:"Révisions du code", texte:"Code de la route.", url:"pages/code-route.html"},
+  {icone:"💌", cat:"Perso", nom:"Démo invitation", texte:"Invitation interactive.", url:"pages/invitation.html"},
+  {icone:"📘", cat:"Cours et révisions", nom:"Fiche B6", texte:"Fiche de révision.", url:"pages/fiche-b6.html"},
+  {icone:"⏱️", cat:"Cours et révisions", nom:"B6 dernière minute", texte:"L'essentiel avant l'épreuve.", url:"pages/b6-derniere-minute.html"},
+  {icone:"🕸️", cat:"Cours et révisions", nom:"Graphes : fiche partiel", texte:"Révisions d'algo.", url:"pages/graphes.html"},
+  {icone:"📓", cat:"Cours et révisions", nom:"TD Algèbre linéaire II", texte:"Style cahier.", url:"pages/algebre.html"},
+  {icone:"🎲", cat:"Cours et révisions", nom:"Séries PSE", texte:"Séries génératrices et entières.", url:"pages/series-pse.html"},
+  {icone:"🎯", cat:"Cours et révisions", nom:"TP parsing : fiche complète", texte:"CSV et JSON en C.", url:"pages/parsing-complet.html"},
+  {icone:"📝", cat:"Cours et révisions", nom:"Parsing : exercices", texte:"Type examen.", url:"pages/parsing-exos.html"},
+  {icone:"🌳", cat:"Cours et révisions", nom:"TP parsing en C", texte:"Fiche.", url:"pages/parsing-c.html"},
+  {icone:"📅", cat:"Cours et révisions", nom:"Planning révisions S3", texte:"Organisation.", url:"pages/planning.html"},
+  {icone:"🇬🇧", cat:"Cours et révisions", nom:"Anglais formel", texte:"Fiche de rédaction.", url:"pages/anglais.html"},
+  {icone:"🔀", cat:"Bientôt", nom:"Graphes animés", texte:"Parcours, trouver-réunir et Warshall pas à pas."},
+  {icone:"🖥️", cat:"Bientôt", nom:"Mini 68000", texte:"Voir les registres changer à chaque instruction."},
+  {icone:"✈️", cat:"Bientôt", nom:"Carnet Corée", texte:"Checklist, budget et compte à rebours."}
+];
+const zone = document.getElementById("sites");
+for (const cat of ["Perso", "Cours et révisions", "Bientôt"]) {
+  const titre = document.createElement("h3");
+  titre.textContent = cat;
+  zone.appendChild(titre);
+  for (const s of sites) {
+    if (s.cat !== cat) {
+      continue;
+    }
+  let carte = document.createElement("div");
+  let etat = "⏳";
+  carte.className = "c soon";
+  if (s.url) {
+    carte = document.createElement("a");
+    carte.href = s.url;
+    carte.className = "c";
+    etat = "→";
+  }
+  carte.innerHTML = `<span class="i">${s.icone}</span><div><h2>${s.nom}</h2><p>${s.texte}</p></div><span class="t">${etat}</span>`;
+  zone.appendChild(carte);
+  }
+}
+</script></body></html>

@@ -1,46 +1,47 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Relevé de notes S3</title>
-<meta name="claude:search" content="Un tableau de bord sombre pour calculer les moyennes d'un semestre. On saisit ses notes et leur poids, et des graphiques en barres montrent la moyenne générale, celle de chaque UE et de chaque ECUE.">
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
+<title>Mes relevés de notes</title>
+<meta name="claude:search" content="Un relevé de notes coloré rangé par année, SPÉ puis ING1 à ING3. Chaque semestre, UE et ECUE se déplie et affiche sa moyenne dans un anneau, avec la moyenne générale en haut.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* nuit bleue : un chiffre général, puis UE, ECUE, saisie */
-:root{color-scheme:dark;--bg:#0b1020;--card:#141b30;--ink:#eef2ff;--mut:#9aa6c7;--ln:#27314f;--bar:#3987e5;--bad:#ff7b72;--good:#4cc38a}
+:root{color-scheme:light;--bg:#eef6ff;--ink:#14213d;--mut:#55627d;--ac:#2456e6;--sun:#ffd35c;--ok:#12855a;--no:#d6453d;--vide:#dbe4f5}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Sora,system-ui,sans-serif}
-main{max-width:720px;margin:auto;padding:24px 16px 60px;display:flex;flex-direction:column;gap:16px}
-h1{font-size:1.05rem;margin:0;color:var(--mut);font-weight:600}
-h2{font-size:1rem;margin:0 0 12px}
-h3{font-size:.85rem;margin:16px 0 8px;color:var(--mut)}
-section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px}
-#general{font-size:clamp(3.2rem,18vw,5rem);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
-.mut,small{color:var(--mut)}
-.rang{margin:10px 0}
-.titre{display:flex;justify-content:space-between;gap:12px;font-size:.82rem}
-.titre b{white-space:nowrap;font-variant-numeric:tabular-nums}
-.piste{position:relative;height:10px;margin-top:4px;background:#0e1426;border-radius:0 4px 4px 0}
-.barre{height:100%;background:var(--bar);border-radius:0 4px 4px 0}
-.seuil{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
-.bad{color:var(--bad)}.good{color:var(--good)}
-details{border-top:1px solid var(--ln);padding:10px 0}
-summary{cursor:pointer;font-weight:600;font-size:.9rem}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.4 Outfit,system-ui,sans-serif}
+header{background:var(--ac);color:#fff;text-align:center;padding:22px 16px 40px;border-radius:0 0 32px 32px}
+h1{font-size:1rem;margin:0 0 12px;font-weight:600}
+header .anneau{--t:150px;margin:auto;font-size:2rem;--c:var(--sun);--vide:#ffffff33}
+header .anneau::before{background:var(--ac)}
+main{max-width:640px;margin:auto;padding:0 14px 60px}
+nav{display:flex;gap:6px;background:#fff;border-radius:99px;padding:6px;margin-top:-22px;box-shadow:0 6px 20px #2456e622}
+nav button{flex:1;border:0;background:none;border-radius:99px;padding:10px 0;font:600 .95rem Outfit,system-ui,sans-serif;color:var(--mut);cursor:pointer}
+nav button[aria-pressed="true"]{background:var(--sun);color:var(--ink)}
+details{border-radius:18px;margin-top:10px;background:#fff}
+summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"▸";color:var(--ac)}
+details[open]>summary::before{content:"▾"}
+summary>span:first-of-type{flex:1}
+.sem{background:#dfe9ff}.sem>summary{font-size:1.2rem;font-weight:800}
+.dedans{padding:0 10px 10px}
+.ue{background:#fff}
+.ecue{background:#f5f8ff}
+.anneau{--t:52px;--c:var(--ac);--p:0;width:var(--t);height:var(--t);border-radius:50%;flex:none;display:grid;place-items:center;position:relative;font-weight:800;font-size:.82rem;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--vide) 0)}
+.anneau::before{content:"";position:absolute;inset:12%;border-radius:50%;background:#fff}
+.anneau i{position:relative;font-style:normal}
+.ok{--c:var(--ok)}.no{--c:var(--no);color:var(--no)}
+small,.vide{color:var(--mut)}
+.vide{text-align:center;padding:40px 10px}
 .ligne{display:flex;gap:8px;margin:8px 0}
-input{width:100%;min-width:0;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:9px}
-button{font:inherit;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--bar);border-radius:8px;padding:8px 12px;cursor:pointer}
-input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
-</style></head><body><main>
-<header><h1>Relevé de notes, semestre 3</h1></header>
-<section>
-  <div class="mut">Moyenne générale</div>
-  <div id="general">—</div>
-  <div id="etat" class="mut"></div>
-  <p><button id="exemple">Voir un aperçu avec des notes fictives</button></p>
-</section>
-<section><h2>Moyenne de chaque UE</h2><div id="gUE"></div><small>Trait blanc : 10/20.</small></section>
-<section><h2>Moyenne de chaque ECUE</h2><div id="gECUE"></div><small>Trait blanc : note seuil de la maquette.</small></section>
-<section><h2>Mes notes</h2><small>Note sur 20 et poids en %. Enregistrées uniquement dans ce navigateur.</small><div id="saisie"></div></section>
-<small>Calcul supposé, à vérifier avec ton règlement : UE pondérée par les coefficients, semestre par les ECTS, UE validée à 10 sans ECUE sous son seuil.</small>
+input{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--vide);border-radius:12px;padding:8px}
+.ecue button{font:600 .85rem Outfit,system-ui,sans-serif;color:var(--ac);background:#fff;border:2px solid var(--vide);border-radius:99px;padding:7px 14px;cursor:pointer}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sun)}
+</style></head><body>
+<header><h1 id="titre"></h1><div class="anneau" id="general"><i>—</i></div></header>
+<main>
+<nav id="onglets"></nav>
+<div id="contenu"></div>
+<p><small>Note sur 20, poids en %. Tes notes restent dans ce navigateur. Calcul supposé, à vérifier avec ton règlement : coefficients dans l'UE, ECTS pour les moyennes générales, 10 pour valider une UE et aucun ECUE sous son seuil.</small></p>
 </main>
 <script>
 // [nom, coefficient, seuil (0 = pas de seuil)]
@@ -53,11 +54,9 @@ const UES = [
 ];
 const CLE = "cycy-moyennes-s3";
 let notes = {};
-let apercu = false;
 try {
   notes = JSON.parse(localStorage.getItem(CLE)) || {};
 } catch (e) {}
-
 function nombre(texte) {
   if (String(texte).trim() === "") {
     return null;
@@ -68,10 +67,7 @@ function nombre(texte) {
   }
   return n;
 }
-function matiere(cle, i, j) {
-  if (apercu) {
-    return {moy: 6 + ((i * 7 + j * 5) % 11), poids: 100};
-  }
+function matiere(cle) {
   let total = 0;
   let poids = 0;
   for (const l of notes[cle] || []) {
@@ -87,9 +83,6 @@ function matiere(cle, i, j) {
   }
   return {moy: total / poids, poids: poids};
 }
-function f(x) {
-  return x.toFixed(2).replace(".", ",");
-}
 function creer(balise, texte, parent, classe) {
   const e = document.createElement(balise);
   e.textContent = texte;
@@ -99,102 +92,86 @@ function creer(balise, texte, parent, classe) {
   parent.appendChild(e);
   return e;
 }
-function barre(zone, nom, valeur, seuil, note) {
-  const rang = creer("div", "", zone, "rang");
-  const titre = creer("div", "", rang, "titre");
-  creer("span", nom, titre);
-  const v = creer("b", "—", titre);
-  const piste = creer("div", "", rang, "piste");
-  if (valeur !== null) {
-    v.textContent = f(valeur) + note;
-    const b = creer("div", "", piste, "barre");
-    b.style.width = (valeur * 5) + "%";
-    if (seuil > 0 && valeur < seuil) {
-      v.textContent = "⚠ " + v.textContent;
-      v.className = "bad";
-    }
-    if (note.includes("non validée")) {
-      v.className = "bad";
-    }
-  }
-  if (seuil > 0) {
-    creer("div", "", piste, "seuil").style.left = (seuil * 5) + "%";
+function anneau(e, moy, etat) {
+  e.className = "anneau " + etat;
+  if (moy === null) {
+    e.style.setProperty("--p", 0);
+    e.firstChild.textContent = "—";
+  } else {
+    e.style.setProperty("--p", moy * 5);
+    e.firstChild.textContent = moy.toFixed(2).replace(".", ",");
   }
 }
-function dessiner() {
-  const gUE = document.getElementById("gUE");
-  const gECUE = document.getElementById("gECUE");
-  gUE.textContent = "";
-  gECUE.textContent = "";
-  let totalSem = 0;
-  let ectsSem = 0;
-  let saisies = 0;
-  let toutes = 0;
+function bloc(parent, nom, classe) {
+  const d = creer("details", "", parent, classe);
+  const s = creer("summary", "", d);
+  creer("span", nom, s);
+  const a = creer("span", "", s, "anneau");
+  creer("i", "—", a);
+  return {boite: d, rond: a, dedans: creer("div", "", d, "dedans")};
+}
+function calculer() {
+  let total = 0;
+  let ects = 0;
   UES.forEach((ue, i) => {
-    let total = 0;
+    let somme = 0;
     let coefs = 0;
     let complet = true;
     let sousSeuil = false;
-    creer("h3", ue.nom, gECUE);
     ue.ecues.forEach(([nom, coef, seuil], j) => {
-      const m = matiere(i + "-" + j, i, j);
-      let valeur = null;
-      toutes++;
+      const m = matiere(i + "-" + j);
+      let moy = null;
+      let etat = "";
       if (m === null) {
         complet = false;
       } else {
-        valeur = m.moy;
-        saisies++;
-        total += m.moy * coef;
+        moy = m.moy;
+        somme += moy * coef;
         coefs += coef;
         if (m.poids < 100) {
           complet = false;
         }
-        if (m.moy < seuil) {
+        if (moy < seuil) {
           sousSeuil = true;
+          etat = "no";
         }
       }
-      barre(gECUE, nom, valeur, seuil, "");
+      anneau(ronds[i + "-" + j], moy, etat);
     });
     let moy = null;
-    let note = "";
+    let etat = "";
     if (coefs > 0) {
-      moy = total / coefs;
-      totalSem += moy * ue.ects;
-      ectsSem += ue.ects;
-      if (!complet) {
-        note = " · provisoire";
-      } else if (moy >= 10 && !sousSeuil) {
-        note = " · validée";
-      } else {
-        note = " · non validée";
-        if (sousSeuil) {
-          note = " · non validée (ECUE sous le seuil)";
-        }
+      moy = somme / coefs;
+      total += moy * ue.ects;
+      ects += ue.ects;
+      if (sousSeuil) {
+        etat = "no";
+      } else if (complet && moy >= 10) {
+        etat = "ok";
+      } else if (complet) {
+        etat = "no";
       }
     }
-    barre(gUE, ue.nom + " (" + ue.ects + " ECTS)", moy, 10, note);
+    anneau(ronds["ue" + i], moy, etat);
   });
-  const g = document.getElementById("general");
-  const etat = document.getElementById("etat");
-  if (ectsSem === 0) {
-    g.textContent = "—";
-    etat.textContent = "Entre ta première note en bas de page.";
-  } else {
-    g.textContent = f(totalSem / ectsSem);
-    etat.textContent = saisies + " ECUE sur " + toutes + " avec une note";
-    if (apercu) {
-      etat.textContent = "APERÇU : notes fictives, pas les tiennes";
-    }
+  let general = null;
+  if (ects > 0) {
+    general = total / ects;
   }
+  // S4 est vide : pour l'instant la moyenne SPÉ est celle du S3
+  anneau(ronds.s3, general, "");
+  anneau(ronds.s4, null, "");
+  if (annee !== "SPÉ") {
+    general = null;
+  }
+  anneau(document.getElementById("general"), general, "");
+  document.getElementById("titre").textContent = "Moyenne générale " + annee;
 }
 function sauver() {
   try {
     localStorage.setItem(CLE, JSON.stringify(notes));
   } catch (e) {}
-  apercu = false;
-  document.getElementById("exemple").textContent = "Voir un aperçu avec des notes fictives";
-  dessiner();
+  calculer();
 }
 function lignes(cle, zone) {
   zone.textContent = "";
@@ -221,33 +198,56 @@ function lignes(cle, zone) {
     };
   });
 }
+const ronds = {};
+let annee = "SPÉ";
+const contenu = document.getElementById("contenu");
+const pages = {};
+for (const nom of ["SPÉ", "ING1", "ING2", "ING3"]) {
+  pages[nom] = creer("div", "", contenu);
+  const b = creer("button", nom, document.getElementById("onglets"));
+  b.onclick = () => {
+    annee = nom;
+    montrer();
+  };
+  if (nom !== "SPÉ") {
+    creer("p", nom + " : rien pour l'instant.", pages[nom], "vide");
+  }
+}
+function montrer() {
+  for (const b of document.querySelectorAll("nav button")) {
+    b.setAttribute("aria-pressed", b.textContent === annee);
+    pages[b.textContent].hidden = b.textContent !== annee;
+  }
+  calculer();
+}
+const s3 = bloc(pages["SPÉ"], "S3", "sem");
+s3.boite.open = true;
+ronds.s3 = s3.rond;
+const s4 = bloc(pages["SPÉ"], "S4", "sem");
+ronds.s4 = s4.rond;
+creer("p", "Le S4 n'est pas encore rempli.", s4.dedans, "vide");
 UES.forEach((ue, i) => {
-  const saisie = document.getElementById("saisie");
-  creer("h3", ue.nom, saisie);
-  ue.ecues.forEach(([nom, coef], j) => {
+  const u = bloc(s3.dedans, ue.nom, "ue");
+  ronds["ue" + i] = u.rond;
+  ue.ecues.forEach(([nom, coef, seuil], j) => {
     const cle = i + "-" + j;
     if (!notes[cle]) {
       notes[cle] = [{n:"", p:"100"}];
     }
-    const d = creer("details", "", saisie);
-    creer("summary", nom, d);
-    creer("small", "Coefficient " + coef, d);
-    const zone = creer("div", "", d);
-    creer("button", "+ Ajouter une note", d).onclick = () => {
+    const e = bloc(u.dedans, nom, "ecue");
+    ronds[cle] = e.rond;
+    let infos = "Coefficient " + coef;
+    if (seuil > 0) {
+      infos += " · seuil " + seuil;
+    }
+    creer("small", infos, e.dedans);
+    const zone = creer("div", "", e.dedans);
+    creer("button", "+ Ajouter une note", e.dedans).onclick = () => {
       notes[cle].push({n:"", p:""});
       lignes(cle, zone);
     };
     lignes(cle, zone);
   });
 });
-document.getElementById("exemple").onclick = (e) => {
-  apercu = !apercu;
-  if (apercu) {
-    e.target.textContent = "Revenir à mes notes";
-  } else {
-    e.target.textContent = "Voir un aperçu avec des notes fictives";
-  }
-  dessiner();
-};
-dessiner();
+montrer();
 </script></body></html>

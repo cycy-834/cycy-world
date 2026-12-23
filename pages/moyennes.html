@@ -38,6 +38,7 @@ small,.vide{color:var(--mut)}
 textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border:2px solid var(--vide);border-radius:12px;padding:8px}
 .import{padding:0 14px 12px}
 .bouton{font:600 .9rem Outfit,system-ui,sans-serif;color:#fff;background:var(--ac);border:0;border-radius:99px;padding:9px 18px;cursor:pointer}
+input.coche{width:22px;height:22px;vertical-align:middle;accent-color:var(--ok)}
 #etat{margin:8px 4px 0;font-weight:600;color:var(--mut)}
 summary small{display:block;font-weight:400}
 input{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--vide);border-radius:12px;padding:8px}
@@ -68,7 +69,7 @@ const UES = [
   {nom:"Concevoir S3", ects:11, ecues:[["Théorie des langages rationnels",1,7],["Analyse, séries numériques",2,7],["Probabilités et séries entières",3,7],["Algèbre linéaire",5,7],["Transistors",2,5],["Électrostatique, magnétostatique, ondes",1,5],["Introduction à la physique quantique",1,5]]},
   {nom:"Agir S3", ects:5, ecues:[["Anglais : lecture et rédaction",3,5],["Éthique",3,5],["Communication et enjeux sociétaux",3,5],["Activités non académiques",1,8]]},
   {nom:"Projet OCR", ects:3, ecues:[["Piloter Novice",1,0],["Produire Néophyte",1,0],["Concevoir Néophyte",1,0]]},
-  {nom:"Stage ouvrier", ects:1, ecues:[["Agir néophyte",1,0],["Piloter néophyte",1,0],["Formaliser néophyte",1,0]]}
+  {nom:"Stage ouvrier", ects:1, valide:true, ecues:[["Agir néophyte",1,0],["Piloter néophyte",1,0],["Formaliser néophyte",1,0]]}
 ];
 const CLE = "cycy-moyennes-s3";
 let notes = {};
@@ -136,6 +137,10 @@ function calculer() {
   let ects = 0;
   let toutComplet = true;
   UES.forEach((ue, i) => {
+    if (ue.valide) {
+      afficherValidation(i);
+      return;
+    }
     let somme = 0;
     let coefs = 0;
     let complet = true;
@@ -234,6 +239,20 @@ function calculer() {
   }
   document.getElementById("titre").textContent = titre;
 }
+// UE sans note : seulement validée ou non, elle ne compte pas dans la moyenne
+function estValidee(i) {
+  return Boolean(notes.valide && notes.valide[i]);
+}
+function afficherValidation(i) {
+  const rond = ronds["ue" + i];
+  anneau(rond, null, "");
+  sous["ue" + i].textContent = "";
+  if (estValidee(i)) {
+    anneau(rond, 20, "ok");
+    rond.firstChild.textContent = "✓";
+    sous["ue" + i].textContent = "validé";
+  }
+}
 function sauver() {
   try {
     localStorage.setItem(CLE, JSON.stringify(notes));
@@ -309,6 +328,22 @@ UES.forEach((ue, i) => {
   const u = bloc(s3.dedans, ue.nom, "ue");
   ronds["ue" + i] = u.rond;
   sous["ue" + i] = creer("small", "", u.nom);
+  if (ue.valide) {
+    creer("small", "Pas de note : " + ue.ecues.map((x) => x[0]).join(", ") + ".", u.dedans);
+    const choix = creer("label", "", u.dedans, "statut");
+    const coche = creer("input", "", choix, "coche");
+    coche.type = "checkbox";
+    coche.checked = estValidee(i);
+    choix.appendChild(document.createTextNode(" J'ai validé cette UE"));
+    coche.onchange = () => {
+      if (!notes.valide) {
+        notes.valide = {};
+      }
+      notes.valide[i] = coche.checked;
+      sauver();
+    };
+    return;
+  }
   ue.ecues.forEach(([nom, coef, seuil], j) => {
     const cle = i + "-" + j;
     if (!notes[cle]) {
@@ -497,7 +532,7 @@ function aDesNotes(d) {
       return true;
     }
   }
-  return Object.values(d.ratt || {}).some((v) => v);
+  return Object.values(d.ratt || {}).some((v) => v) || Object.values(d.valide || {}).some((v) => v);
 }
 function viderAppareil() {
   ecrire(CLE, null);

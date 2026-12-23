@@ -1,33 +1,46 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mes moyennes</title>
-<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<title>Relevé de notes S3</title>
+<meta name="claude:search" content="Un tableau de bord sombre pour calculer les moyennes d'un semestre. On saisit ses notes et leur poids, et des graphiques en barres montrent la moyenne générale, celle de chaque UE et de chaque ECUE.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff0f6;--card:#fff;--ink:#4a1d37;--mut:#8f5b76;--ac:#c2367a;--ln:#f8c8de;--ok:#1c7c54;--no:#b3261e}
-@media(prefers-color-scheme:dark){:root{--bg:#24121c;--card:#341a29;--ink:#ffeaf4;--mut:#d3a5be;--ac:#ff8fc2;--ln:#59304a;--ok:#7fdcb0;--no:#ff9d95}}
+/* nuit bleue : un chiffre général, puis UE, ECUE, saisie */
+:root{color-scheme:dark;--bg:#0b1020;--card:#141b30;--ink:#eef2ff;--mut:#9aa6c7;--ln:#27314f;--bar:#3987e5;--bad:#ff7b72;--good:#4cc38a}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:Quicksand,system-ui,sans-serif;line-height:1.4}
-main{max-width:560px;margin:auto;padding:24px 14px 60px}
-h1{font-family:Pacifico,cursive;font-weight:400;color:var(--ac);text-align:center;margin:8px 0}
-a{color:var(--ac)}
-.bilan,.ue,details{background:var(--card);border:1px solid var(--ln);border-radius:18px;padding:14px;margin:12px 0}
-.bilan{text-align:center;font-size:1.1rem}.bilan b{display:block;font-size:2.4rem;color:var(--ac)}
-h2{font-size:1.15rem;margin:0}
-details{border-radius:14px;padding:10px 12px;margin:8px 0}
-summary{cursor:pointer;font-weight:700}
-small{color:var(--mut)}
-.ligne{display:flex;gap:8px;margin:8px 0;align-items:center}
-input{width:100%;min-width:0;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:8px}
-button{font:inherit;font-weight:700;color:var(--ac);background:none;border:1px solid var(--ln);border-radius:99px;padding:6px 14px;cursor:pointer}
-.ok{color:var(--ok);font-weight:700}.no{color:var(--no);font-weight:700}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.45 Sora,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px 60px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:1.05rem;margin:0;color:var(--mut);font-weight:600}
+h2{font-size:1rem;margin:0 0 12px}
+h3{font-size:.85rem;margin:16px 0 8px;color:var(--mut)}
+section{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:16px}
+#general{font-size:clamp(3.2rem,18vw,5rem);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
+.mut,small{color:var(--mut)}
+.rang{margin:10px 0}
+.titre{display:flex;justify-content:space-between;gap:12px;font-size:.82rem}
+.titre b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.piste{position:relative;height:10px;margin-top:4px;background:#0e1426;border-radius:0 4px 4px 0}
+.barre{height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.seuil{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.bad{color:var(--bad)}.good{color:var(--good)}
+details{border-top:1px solid var(--ln);padding:10px 0}
+summary{cursor:pointer;font-weight:600;font-size:.9rem}
+.ligne{display:flex;gap:8px;margin:8px 0}
+input{width:100%;min-width:0;font:inherit;font-size:16px;color:inherit;background:var(--bg);border:1px solid var(--ln);border-radius:8px;padding:9px}
+button{font:inherit;font-size:.85rem;color:var(--ink);background:none;border:1px solid var(--bar);border-radius:8px;padding:8px 12px;cursor:pointer}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--bar);outline-offset:2px}
 </style></head><body><main>
-<p><a href="../index.html">← Cycy World</a></p>
-<h1>🎀 Mes moyennes S3</h1>
-<p><small>Note sur 20 et poids en %. Tes notes restent dans ce navigateur, sur cet appareil. Règle supposée : UE validée avec 10 de moyenne et chaque matière au-dessus de son seuil ; moyenne du semestre pondérée par les ECTS. À vérifier avec ton règlement.</small></p>
-<div class="bilan" id="bilan"></div>
-<div id="ues"></div>
-<p><small>S4 : à ajouter quand tu connaîtras les cours et les règles.</small></p>
+<header><h1>Relevé de notes, semestre 3</h1></header>
+<section>
+  <div class="mut">Moyenne générale</div>
+  <div id="general">—</div>
+  <div id="etat" class="mut"></div>
+  <p><button id="exemple">Voir un aperçu avec des notes fictives</button></p>
+</section>
+<section><h2>Moyenne de chaque UE</h2><div id="gUE"></div><small>Trait blanc : 10/20.</small></section>
+<section><h2>Moyenne de chaque ECUE</h2><div id="gECUE"></div><small>Trait blanc : note seuil de la maquette.</small></section>
+<section><h2>Mes notes</h2><small>Note sur 20 et poids en %. Enregistrées uniquement dans ce navigateur.</small><div id="saisie"></div></section>
+<small>Calcul supposé, à vérifier avec ton règlement : UE pondérée par les coefficients, semestre par les ECTS, UE validée à 10 sans ECUE sous son seuil.</small>
 </main>
 <script>
 // [nom, coefficient, seuil (0 = pas de seuil)]
@@ -40,6 +53,7 @@ const UES = [
 ];
 const CLE = "cycy-moyennes-s3";
 let notes = {};
+let apercu = false;
 try {
   notes = JSON.parse(localStorage.getItem(CLE)) || {};
 } catch (e) {}
@@ -54,11 +68,13 @@ function nombre(texte) {
   }
   return n;
 }
-// moyenne d'une matière à partir des notes déjà saisies
-function matiere(lignes) {
+function matiere(cle, i, j) {
+  if (apercu) {
+    return {moy: 6 + ((i * 7 + j * 5) % 11), poids: 100};
+  }
   let total = 0;
   let poids = 0;
-  for (const l of lignes) {
+  for (const l of notes[cle] || []) {
     const n = nombre(l.n);
     const p = nombre(l.p);
     if (n !== null && p !== null && n <= 20) {
@@ -69,118 +85,124 @@ function matiere(lignes) {
   if (poids === 0) {
     return null;
   }
-  return {moy: total / poids, poids: poids, total: total};
+  return {moy: total / poids, poids: poids};
 }
 function f(x) {
   return x.toFixed(2).replace(".", ",");
 }
-function texteMatiere(m, seuil) {
-  if (m === null) {
-    return "—";
+function creer(balise, texte, parent, classe) {
+  const e = document.createElement(balise);
+  e.textContent = texte;
+  if (classe) {
+    e.className = classe;
   }
-  let t = f(m.moy);
-  if (seuil > 0 && m.moy < seuil) {
-    t += " ⚠️";
-  }
-  return t;
+  parent.appendChild(e);
+  return e;
 }
-function conseil(m, seuil) {
-  if (m === null || seuil === 0 || m.poids >= 100) {
-    return "";
+function barre(zone, nom, valeur, seuil, note) {
+  const rang = creer("div", "", zone, "rang");
+  const titre = creer("div", "", rang, "titre");
+  creer("span", nom, titre);
+  const v = creer("b", "—", titre);
+  const piste = creer("div", "", rang, "piste");
+  if (valeur !== null) {
+    v.textContent = f(valeur) + note;
+    const b = creer("div", "", piste, "barre");
+    b.style.width = (valeur * 5) + "%";
+    if (seuil > 0 && valeur < seuil) {
+      v.textContent = "⚠ " + v.textContent;
+      v.className = "bad";
+    }
+    if (note.includes("non validée")) {
+      v.className = "bad";
+    }
   }
-  const reste = 100 - m.poids;
-  const besoin = (seuil * 100 - m.total) / reste;
-  if (besoin <= 0) {
-    return "Seuil déjà assuré.";
+  if (seuil > 0) {
+    creer("div", "", piste, "seuil").style.left = (seuil * 5) + "%";
   }
-  if (besoin > 20) {
-    return "Seuil hors d'atteinte avec les " + f(reste) + " % restants (hors rattrapage).";
-  }
-  return "Pour le seuil : " + f(besoin) + "/20 sur les " + f(reste) + " % restants.";
 }
-function calculer() {
+function dessiner() {
+  const gUE = document.getElementById("gUE");
+  const gECUE = document.getElementById("gECUE");
+  gUE.textContent = "";
+  gECUE.textContent = "";
   let totalSem = 0;
   let ectsSem = 0;
+  let saisies = 0;
+  let toutes = 0;
   UES.forEach((ue, i) => {
     let total = 0;
     let coefs = 0;
-    let coefsTous = 0;
+    let complet = true;
     let sousSeuil = false;
-    let incomplet = false;
+    creer("h3", ue.nom, gECUE);
     ue.ecues.forEach(([nom, coef, seuil], j) => {
-      const m = matiere(notes[i + "-" + j] || []);
-      coefsTous += coef;
-      if (m !== null) {
+      const m = matiere(i + "-" + j, i, j);
+      let valeur = null;
+      toutes++;
+      if (m === null) {
+        complet = false;
+      } else {
+        valeur = m.moy;
+        saisies++;
         total += m.moy * coef;
         coefs += coef;
         if (m.poids < 100) {
-          incomplet = true;
+          complet = false;
         }
         if (m.moy < seuil) {
           sousSeuil = true;
         }
       }
-      document.getElementById("m" + i + "-" + j).textContent = texteMatiere(m, seuil);
-      document.getElementById("c" + i + "-" + j).textContent = conseil(m, seuil);
+      barre(gECUE, nom, valeur, seuil, "");
     });
-    const zone = document.getElementById("u" + i);
-    zone.className = "";
-    if (coefs === 0) {
-      zone.textContent = "Pas encore de note";
-      return;
-    }
-    const moy = total / coefs;
-    totalSem += moy * ue.ects;
-    ectsSem += ue.ects;
-    let texte = "Moyenne : " + f(moy);
-    if (coefs < coefsTous) {
-      const besoin = (10 * coefsTous - total) / (coefsTous - coefs);
-      texte += " (provisoire)";
-      if (besoin > 20) {
-        texte += " · 10 hors d'atteinte sans remonter des notes";
-      } else if (besoin > 0) {
-        texte += " · il faut " + f(besoin) + " de moyenne sur les matières sans note";
+    let moy = null;
+    let note = "";
+    if (coefs > 0) {
+      moy = total / coefs;
+      totalSem += moy * ue.ects;
+      ectsSem += ue.ects;
+      if (!complet) {
+        note = " · provisoire";
+      } else if (moy >= 10 && !sousSeuil) {
+        note = " · validée";
+      } else {
+        note = " · non validée";
+        if (sousSeuil) {
+          note = " · non validée (ECUE sous le seuil)";
+        }
       }
-    } else if (incomplet) {
-      texte += " (provisoire)";
-    } else if (moy >= 10 && !sousSeuil) {
-      texte += " ✅";
-      zone.className = "ok";
-    } else {
-      zone.className = "no";
     }
-    if (sousSeuil) {
-      texte += " · ⚠️ une matière sous son seuil";
-      zone.className = "no";
-    }
-    zone.textContent = texte;
+    barre(gUE, ue.nom + " (" + ue.ects + " ECTS)", moy, 10, note);
   });
-  const bilan = document.getElementById("bilan");
+  const g = document.getElementById("general");
+  const etat = document.getElementById("etat");
   if (ectsSem === 0) {
-    bilan.innerHTML = "Ajoute une note pour commencer<b>—</b>";
+    g.textContent = "—";
+    etat.textContent = "Entre ta première note en bas de page.";
   } else {
-    bilan.innerHTML = "Moyenne du semestre (notes saisies)<b>" + f(totalSem / ectsSem) + "</b>";
+    g.textContent = f(totalSem / ectsSem);
+    etat.textContent = saisies + " ECUE sur " + toutes + " avec une note";
+    if (apercu) {
+      etat.textContent = "APERÇU : notes fictives, pas les tiennes";
+    }
   }
 }
 function sauver() {
   try {
     localStorage.setItem(CLE, JSON.stringify(notes));
   } catch (e) {}
-  calculer();
+  apercu = false;
+  document.getElementById("exemple").textContent = "Voir un aperçu avec des notes fictives";
+  dessiner();
 }
-function creer(balise, texte, parent) {
-  const e = document.createElement(balise);
-  e.textContent = texte;
-  parent.appendChild(e);
-  return e;
-}
-function dessinerLignes(cle, zone) {
+function lignes(cle, zone) {
   zone.textContent = "";
   notes[cle].forEach((l, k) => {
-    const rang = creer("div", "", zone);
-    rang.className = "ligne";
+    const rang = creer("div", "", zone, "ligne");
     for (const [champ, aide] of [["n", "Note /20"], ["p", "Poids %"]]) {
       const c = creer("input", "", rang);
+      c.id = champ + "-" + cle + "-" + k;
       c.inputMode = "decimal";
       c.placeholder = aide;
       c.setAttribute("aria-label", aide);
@@ -194,38 +216,38 @@ function dessinerLignes(cle, zone) {
     x.setAttribute("aria-label", "Supprimer la note");
     x.onclick = () => {
       notes[cle].splice(k, 1);
-      dessinerLignes(cle, zone);
+      lignes(cle, zone);
       sauver();
     };
   });
 }
 UES.forEach((ue, i) => {
-  const bloc = creer("div", "", document.getElementById("ues"));
-  bloc.className = "ue";
-  creer("h2", ue.nom + " · " + ue.ects + " ECTS", bloc);
-  creer("div", "", bloc).id = "u" + i;
-  ue.ecues.forEach(([nom, coef, seuil], j) => {
+  const saisie = document.getElementById("saisie");
+  creer("h3", ue.nom, saisie);
+  ue.ecues.forEach(([nom, coef], j) => {
     const cle = i + "-" + j;
     if (!notes[cle]) {
       notes[cle] = [{n:"", p:"100"}];
     }
-    const d = creer("details", "", bloc);
-    const s = creer("summary", nom + " : ", d);
-    creer("span", "", s).id = "m" + cle;
-    let infos = "Coefficient " + coef;
-    if (seuil > 0) {
-      infos += " · seuil " + seuil;
-    }
-    creer("small", infos, d);
+    const d = creer("details", "", saisie);
+    creer("summary", nom, d);
+    creer("small", "Coefficient " + coef, d);
     const zone = creer("div", "", d);
-    creer("p", "", d).id = "c" + cle;
-    const plus = creer("button", "+ Ajouter une note", d);
-    plus.onclick = () => {
+    creer("button", "+ Ajouter une note", d).onclick = () => {
       notes[cle].push({n:"", p:""});
-      dessinerLignes(cle, zone);
+      lignes(cle, zone);
     };
-    dessinerLignes(cle, zone);
+    lignes(cle, zone);
   });
 });
-calculer();
+document.getElementById("exemple").onclick = (e) => {
+  apercu = !apercu;
+  if (apercu) {
+    e.target.textContent = "Revenir à mes notes";
+  } else {
+    e.target.textContent = "Voir un aperçu avec des notes fictives";
+  }
+  dessiner();
+};
+dessiner();
 </script></body></html>

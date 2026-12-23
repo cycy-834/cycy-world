@@ -32,7 +32,13 @@ summary>span:first-of-type{flex:1}
 .ok{--c:var(--ok)}.no{--c:var(--no);color:var(--no)}
 small,.vide{color:var(--mut)}
 .vide{text-align:center;padding:40px 10px}
-.ligne{display:flex;gap:8px;margin:8px 0}
+.ligne{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin:12px 0}
+.ligne .nom{grid-column:1/-1}
+.statut{margin:4px 0;font-weight:600}
+textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border:2px solid var(--vide);border-radius:12px;padding:8px}
+.import{padding:0 14px 12px}
+#importer{font:600 .9rem Outfit,system-ui,sans-serif;color:#fff;background:var(--ac);border:0;border-radius:99px;padding:9px 18px;cursor:pointer}
+summary small{display:block;font-weight:400}
 input{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--vide);border-radius:12px;padding:8px}
 .ecue button{font:600 .85rem Outfit,system-ui,sans-serif;color:var(--ac);background:#fff;border:2px solid var(--vide);border-radius:99px;padding:7px 14px;cursor:pointer}
 input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--sun)}
@@ -41,6 +47,7 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 <main>
 <nav id="onglets"></nav>
 <div id="contenu"></div>
+<details><summary><span>Importer mes notes</span></summary><div class="import"><textarea id="code" aria-label="Code des notes" placeholder="Colle ton code ici"></textarea><p><button id="importer">Importer</button> <span id="retour"></span></p></div></details>
 <p><small>Note sur 20, poids en %. Tes notes restent dans ce navigateur. Calcul supposé, à vérifier avec ton règlement : coefficients dans l'UE, ECTS pour les moyennes générales, 10 pour valider une UE et aucun ECUE sous son seuil.</small></p>
 </main>
 <script>
@@ -92,6 +99,9 @@ function creer(balise, texte, parent, classe) {
   parent.appendChild(e);
   return e;
 }
+function texte(x) {
+  return x.toFixed(2).replace(".", ",");
+}
 function anneau(e, moy, etat) {
   e.className = "anneau " + etat;
   if (moy === null) {
@@ -105,14 +115,15 @@ function anneau(e, moy, etat) {
 function bloc(parent, nom, classe) {
   const d = creer("details", "", parent, classe);
   const s = creer("summary", "", d);
-  creer("span", nom, s);
+  const n = creer("span", nom, s);
   const a = creer("span", "", s, "anneau");
   creer("i", "—", a);
-  return {boite: d, rond: a, dedans: creer("div", "", d, "dedans")};
+  return {boite: d, nom: n, rond: a, dedans: creer("div", "", d, "dedans")};
 }
 function calculer() {
   let total = 0;
   let ects = 0;
+  let toutComplet = true;
   UES.forEach((ue, i) => {
     let somme = 0;
     let coefs = 0;
@@ -137,6 +148,21 @@ function calculer() {
         }
       }
       anneau(ronds[i + "-" + j], moy, etat);
+      let statut = "En attente";
+      if (m !== null && m.poids < 100) {
+        statut = "Moyenne partielle : " + texte(m.moy) + " (" + m.poids + " % des notes)";
+      } else if (m !== null) {
+        statut = "Moyenne calculée : " + texte(m.moy);
+      }
+      if (notes.com && notes.com[i + "-" + j]) {
+        statut += " · communiquée : " + notes.com[i + "-" + j];
+      }
+      statuts[i + "-" + j].textContent = statut;
+      let court = "";
+      if (m !== null && m.poids < 100) {
+        court = "partielle";
+      }
+      sous[i + "-" + j].textContent = court;
     });
     let moy = null;
     let etat = "";
@@ -153,6 +179,14 @@ function calculer() {
       }
     }
     anneau(ronds["ue" + i], moy, etat);
+    let court = "";
+    if (moy !== null && !complet) {
+      court = "provisoire";
+    }
+    sous["ue" + i].textContent = court;
+    if (!complet) {
+      toutComplet = false;
+    }
   });
   let general = null;
   if (ects > 0) {
@@ -165,7 +199,11 @@ function calculer() {
     general = null;
   }
   anneau(document.getElementById("general"), general, "");
-  document.getElementById("titre").textContent = "Moyenne générale " + annee;
+  let titre = "Moyenne générale " + annee;
+  if (general !== null && !toutComplet) {
+    titre += " (provisoire)";
+  }
+  document.getElementById("titre").textContent = titre;
 }
 function sauver() {
   try {
@@ -177,13 +215,21 @@ function lignes(cle, zone) {
   zone.textContent = "";
   notes[cle].forEach((l, k) => {
     const rang = creer("div", "", zone, "ligne");
-    for (const [champ, aide] of [["n", "Note /20"], ["p", "Poids %"]]) {
+    for (const [champ, aide] of [["t", "Nom de l'évaluation"], ["n", "En attente"], ["p", "Poids %"]]) {
       const c = creer("input", "", rang);
       c.id = champ + "-" + cle + "-" + k;
-      c.inputMode = "decimal";
+      if (champ === "t") {
+        c.className = "nom";
+      } else {
+        c.inputMode = "decimal";
+      }
       c.placeholder = aide;
-      c.setAttribute("aria-label", aide);
-      c.value = l[champ];
+      let etiquette = aide;
+      if (champ === "n") {
+        etiquette = "Note sur 20";
+      }
+      c.setAttribute("aria-label", etiquette);
+      c.value = l[champ] || "";
       c.oninput = () => {
         l[champ] = c.value;
         sauver();
@@ -199,6 +245,9 @@ function lignes(cle, zone) {
   });
 }
 const ronds = {};
+const statuts = {};
+const sous = {};
+const zones = {};
 let annee = "SPÉ";
 const contenu = document.getElementById("contenu");
 const pages = {};
@@ -229,6 +278,7 @@ creer("p", "Le S4 n'est pas encore rempli.", s4.dedans, "vide");
 UES.forEach((ue, i) => {
   const u = bloc(s3.dedans, ue.nom, "ue");
   ronds["ue" + i] = u.rond;
+  sous["ue" + i] = creer("small", "", u.nom);
   ue.ecues.forEach(([nom, coef, seuil], j) => {
     const cle = i + "-" + j;
     if (!notes[cle]) {
@@ -236,12 +286,15 @@ UES.forEach((ue, i) => {
     }
     const e = bloc(u.dedans, nom, "ecue");
     ronds[cle] = e.rond;
+    sous[cle] = creer("small", "", e.nom);
     let infos = "Coefficient " + coef;
     if (seuil > 0) {
       infos += " · seuil " + seuil;
     }
     creer("small", infos, e.dedans);
+    statuts[cle] = creer("div", "", e.dedans, "statut");
     const zone = creer("div", "", e.dedans);
+    zones[cle] = zone;
     creer("button", "+ Ajouter une note", e.dedans).onclick = () => {
       notes[cle].push({n:"", p:""});
       lignes(cle, zone);
@@ -249,5 +302,27 @@ UES.forEach((ue, i) => {
     lignes(cle, zone);
   });
 });
+document.getElementById("importer").onclick = () => {
+  const retour = document.getElementById("retour");
+  let recu = null;
+  try {
+    recu = JSON.parse(document.getElementById("code").value);
+  } catch (e) {}
+  if (!recu || !recu.notes) {
+    retour.textContent = "Code illisible : copie-le en entier.";
+    return;
+  }
+  let nb = 0;
+  for (const cle in recu.notes) {
+    if (zones[cle] && Array.isArray(recu.notes[cle])) {
+      notes[cle] = recu.notes[cle];
+      lignes(cle, zones[cle]);
+      nb++;
+    }
+  }
+  notes.com = recu.com || {};
+  sauver();
+  retour.textContent = nb + " matières importées ✓";
+};
 montrer();
 </script></body></html>

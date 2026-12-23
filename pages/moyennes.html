@@ -37,7 +37,8 @@ small,.vide{color:var(--mut)}
 .statut{display:block;margin:10px 0 4px;font-weight:600}
 textarea{width:100%;min-height:90px;font:inherit;font-size:16px;border:2px solid var(--vide);border-radius:12px;padding:8px}
 .import{padding:0 14px 12px}
-#importer{font:600 .9rem Outfit,system-ui,sans-serif;color:#fff;background:var(--ac);border:0;border-radius:99px;padding:9px 18px;cursor:pointer}
+.bouton{font:600 .9rem Outfit,system-ui,sans-serif;color:#fff;background:var(--ac);border:0;border-radius:99px;padding:9px 18px;cursor:pointer}
+#etat{margin:8px 4px 0;font-weight:600;color:var(--mut)}
 summary small{display:block;font-weight:400}
 input{width:100%;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:2px solid var(--vide);border-radius:12px;padding:8px}
 .ecue button{font:600 .85rem Outfit,system-ui,sans-serif;color:var(--ac);background:#fff;border:2px solid var(--vide);border-radius:99px;padding:7px 14px;cursor:pointer}
@@ -46,9 +47,19 @@ input:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid
 <header><h1 id="titre"></h1><div class="anneau" id="general"><i>—</i></div></header>
 <main>
 <nav id="onglets"></nav>
+<details id="compte"><summary><span id="compte-titre">Se connecter / créer un compte</span></summary><div class="import">
+<form id="formulaire">
+<p><input id="email" type="email" autocomplete="username" placeholder="E-mail" aria-label="E-mail"></p>
+<p><input id="mdp" type="password" autocomplete="current-password" placeholder="Mot de passe (6 caractères minimum)" aria-label="Mot de passe"></p>
+<p><button class="bouton">Se connecter</button> <button class="bouton" type="button" id="creer">Créer un compte</button></p>
+<p><small>Avec un compte, tes notes sont enregistrées en ligne ; la propriétaire du site peut les voir. N'utilise pas ton mot de passe de l'école.</small></p>
+</form>
+<div id="profil" hidden><p><button class="bouton" id="sortir">Se déconnecter</button></p></div>
+</div></details>
+<p id="etat" role="status"></p>
 <div id="contenu"></div>
-<details><summary><span>Importer mes notes</span></summary><div class="import"><textarea id="code" aria-label="Code des notes" placeholder="Colle ton code ici"></textarea><p><button id="importer">Importer</button> <span id="retour"></span></p></div></details>
-<p><small>Note sur 20, poids en %. Tes notes restent dans ce navigateur. Calcul supposé, à vérifier avec ton règlement : coefficients dans l'UE, ECTS pour les moyennes générales, 10 pour valider une UE et aucun ECUE sous son seuil.</small></p>
+<details><summary><span>Importer mes notes</span></summary><div class="import"><textarea id="code" aria-label="Code des notes" placeholder="Colle ton code ici"></textarea><p><button id="importer" class="bouton">Importer</button> <span id="retour"></span></p></div></details>
+<p><small>Note sur 20, poids en %. Sans compte, tes notes restent dans ce navigateur. Calcul supposé, à vérifier avec ton règlement : coefficients dans l'UE, ECTS pour les moyennes générales, 10 pour valider une UE et aucun ECUE sous son seuil.</small></p>
 </main>
 <script>
 // [nom, coefficient, seuil (0 = pas de seuil)]
@@ -228,6 +239,7 @@ function sauver() {
     localStorage.setItem(CLE, JSON.stringify(notes));
   } catch (e) {}
   calculer();
+  modifie();
 }
 function lignes(cle, zone) {
   zone.textContent = "";
@@ -359,4 +371,260 @@ document.getElementById("importer").onclick = () => {
   retour.textContent = nb + " matières importées ✓";
 };
 montrer();
+// Compte en ligne (Supabase). La clé publique peut être visible : les règles de la base protègent les données.
+const URL_BASE = "https://bmssrutssrnbrjvyzned.supabase.co";
+const CLE_PUBLIQUE = "sb_publishable_JxmnXavEHjCE8n7_U5dvbg_1EEWnkWA";
+const CLE_SESSION = "cycy-session";
+const CLE_PROPRIO = "cycy-moyennes-proprio";
+const CLE_ATTENTE = "cycy-moyennes-attente";
+let minuteur = null;
+let version = 0;
+
+function lire(cle) {
+  try {
+    return JSON.parse(localStorage.getItem(cle));
+  } catch (e) {
+    return null;
+  }
+}
+function ecrire(cle, valeur) {
+  try {
+    if (valeur === null) {
+      localStorage.removeItem(cle);
+    } else {
+      localStorage.setItem(cle, JSON.stringify(valeur));
+    }
+  } catch (e) {}
+}
+function dire(message) {
+  document.getElementById("etat").textContent = message;
+}
+async function appel(chemin, options) {
+  const reponse = await fetch(URL_BASE + chemin, options);
+  const corps = await reponse.text();
+  let donnees = null;
+  if (corps !== "") {
+    donnees = JSON.parse(corps);
+  }
+  if (!reponse.ok) {
+    const erreur = new Error("erreur " + reponse.status);
+    erreur.statut = reponse.status;
+    if (donnees) {
+      erreur.code = donnees.error_code || donnees.code;
+    }
+    throw erreur;
+  }
+  return donnees;
+}
+function garderSession(d) {
+  ecrire(CLE_SESSION, {jeton: d.access_token, relance: d.refresh_token, fin: Date.now() + d.expires_in * 1000, uid: d.user.id, email: d.user.email});
+}
+function envoyerAuth(chemin, corps) {
+  return appel("/auth/v1/" + chemin, {method: "POST", headers: {apikey: CLE_PUBLIQUE, "Content-Type": "application/json"}, body: JSON.stringify(corps)});
+}
+async function session() {
+  let s = lire(CLE_SESSION);
+  if (s === null) {
+    return null;
+  }
+  if (Date.now() > s.fin - 60000) {
+    try {
+      garderSession(await envoyerAuth("token?grant_type=refresh_token", {refresh_token: s.relance}));
+    } catch (e) {
+      if (e.statut === 400 || e.statut === 401) {
+        ecrire(CLE_SESSION, null);
+        afficherCompte();
+        return null;
+      }
+      throw e;
+    }
+    s = lire(CLE_SESSION);
+  }
+  return s;
+}
+function entetes(s) {
+  return {apikey: CLE_PUBLIQUE, Authorization: "Bearer " + s.jeton, "Content-Type": "application/json"};
+}
+async function envoyer() {
+  clearTimeout(minuteur);
+  const s = await session();
+  if (s === null || lire(CLE_PROPRIO) !== s.uid) {
+    return false;
+  }
+  const envoyee = version;
+  const h = entetes(s);
+  h.Prefer = "resolution=merge-duplicates,return=minimal";
+  await appel("/rest/v1/releves?on_conflict=user_id", {method: "POST", headers: h, body: JSON.stringify({user_id: s.uid, data: notes, updated_at: new Date().toISOString()})});
+  if (envoyee === version) {
+    ecrire(CLE_ATTENTE, null);
+    dire("Sauvegardé ✓");
+  }
+  return true;
+}
+function pasSauvegarde() {
+  dire("Pas encore sauvegardé (vérifie ta connexion internet).");
+}
+function modifie() {
+  if (lire(CLE_PROPRIO) === null) {
+    return;
+  }
+  version++;
+  ecrire(CLE_ATTENTE, 1);
+  dire("Sauvegarde…");
+  clearTimeout(minuteur);
+  minuteur = setTimeout(() => envoyer().catch(pasSauvegarde), 800);
+}
+// Même contenu, quel que soit l'ordre des champs
+function trier(x) {
+  if (Array.isArray(x)) {
+    return x.map(trier);
+  }
+  if (x !== null && typeof x === "object") {
+    const o = {};
+    for (const k of Object.keys(x).sort()) {
+      o[k] = trier(x[k]);
+    }
+    return o;
+  }
+  return x;
+}
+function aDesNotes(d) {
+  if (!d) {
+    return false;
+  }
+  for (const cle in d) {
+    if (Array.isArray(d[cle]) && d[cle].some((l) => l.n)) {
+      return true;
+    }
+  }
+  return Object.values(d.ratt || {}).some((v) => v);
+}
+function viderAppareil() {
+  ecrire(CLE, null);
+  ecrire(CLE_PROPRIO, null);
+  ecrire(CLE_ATTENTE, null);
+}
+async function synchroniser() {
+  const s = await session();
+  if (s === null) {
+    return;
+  }
+  const proprio = lire(CLE_PROPRIO);
+  if (proprio === s.uid && lire(CLE_ATTENTE)) {
+    await envoyer();
+    return;
+  }
+  const lignesBase = await appel("/rest/v1/releves?select=data&user_id=eq." + s.uid, {headers: entetes(s)});
+  const local = lire(CLE);
+  // Notes d'un autre compte : on ne les mélange jamais
+  if (proprio !== null && proprio !== s.uid) {
+    viderAppareil();
+    location.reload();
+    return;
+  }
+  if (lignesBase.length === 0) {
+    if (proprio === null && aDesNotes(local) && !confirm("Enregistrer dans ce compte les notes présentes sur cet appareil ?")) {
+      viderAppareil();
+      ecrire(CLE_PROPRIO, s.uid);
+      location.reload();
+      return;
+    }
+    ecrire(CLE_PROPRIO, s.uid);
+    await envoyer();
+    return;
+  }
+  const distant = lignesBase[0].data;
+  if (JSON.stringify(trier(distant)) !== JSON.stringify(trier(local))) {
+    if (proprio === null && aDesNotes(local) && !confirm("Remplacer les notes de cet appareil par celles de ton compte ?")) {
+      ecrire(CLE_SESSION, null);
+      afficherCompte();
+      return;
+    }
+    ecrire(CLE, distant);
+    ecrire(CLE_PROPRIO, s.uid);
+    location.reload();
+    return;
+  }
+  ecrire(CLE_PROPRIO, s.uid);
+  dire("Sauvegardé ✓");
+}
+function afficherCompte() {
+  const s = lire(CLE_SESSION);
+  const connecte = s !== null;
+  document.getElementById("formulaire").hidden = connecte;
+  document.getElementById("profil").hidden = !connecte;
+  if (connecte) {
+    document.getElementById("compte-titre").textContent = "Mon compte : " + s.email;
+  } else {
+    document.getElementById("compte-titre").textContent = "Se connecter / créer un compte";
+  }
+}
+async function entrer(nouveau) {
+  const email = document.getElementById("email").value.trim();
+  const champ = document.getElementById("mdp");
+  if (email === "" || champ.value.length < 6) {
+    dire("Entre ton e-mail et un mot de passe d'au moins 6 caractères.");
+    return;
+  }
+  dire("Un instant…");
+  try {
+    let chemin = "token?grant_type=password";
+    if (nouveau) {
+      chemin = "signup";
+    }
+    const d = await envoyerAuth(chemin, {email: email, password: champ.value});
+    if (!d.access_token) {
+      dire("Compte créé : clique sur le lien reçu par e-mail, puis connecte-toi.");
+      return;
+    }
+    champ.value = "";
+    garderSession(d);
+    afficherCompte();
+    dire("Connexion réussie.");
+    await synchroniser();
+  } catch (e) {
+    if (e.code === "invalid_credentials") {
+      dire("E-mail ou mot de passe incorrect.");
+    } else if (e.code === "user_already_exists") {
+      dire("Ce compte existe déjà : appuie sur « Se connecter ».");
+    } else if (e.code === "email_not_confirmed") {
+      dire("Clique d'abord sur le lien reçu par e-mail.");
+    } else if (nouveau) {
+      dire("Impossible de créer le compte pour le moment.");
+    } else {
+      dire("Connexion impossible pour le moment. Réessaie.");
+    }
+  }
+}
+async function sortir() {
+  if (lire(CLE_ATTENTE)) {
+    let envoye = false;
+    try {
+      envoye = await envoyer();
+    } catch (e) {}
+    if (!envoye && !confirm("Des modifications ne sont pas sauvegardées. Te déconnecter quand même ?")) {
+      return;
+    }
+  }
+  const s = lire(CLE_SESSION);
+  if (s !== null) {
+    fetch(URL_BASE + "/auth/v1/logout?scope=local", {method: "POST", headers: entetes(s), keepalive: true}).catch(() => {});
+  }
+  ecrire(CLE_SESSION, null);
+  viderAppareil();
+  location.reload();
+}
+document.getElementById("formulaire").onsubmit = (ev) => {
+  ev.preventDefault();
+  entrer(false);
+};
+document.getElementById("creer").onclick = () => entrer(true);
+document.getElementById("sortir").onclick = sortir;
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) {
+    synchroniser().catch(pasSauvegarde);
+  }
+});
+afficherCompte();
+synchroniser().catch(pasSauvegarde);
 </script></body></html>

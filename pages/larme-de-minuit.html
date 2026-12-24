@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La Larme de Minuit</title>
-<meta name="claude:search" content="Jeu d'enquête coopératif à deux, en français, dans un manoir un soir de réveillon. Chaque détective a des preuves secrètes, ouvre des cadenas à code et désigne le coupable du vol d'un saphir. Ambiance murder party et escape game.">
+<title>Le Cabinet des enquêtes</title>
+<meta name="claude:search" content="Jeu d'enquêtes coopératif à deux, en français, avec trois affaires : un saphir volé dans un manoir, un violon disparu dans un train de nuit et une découverte effacée dans un observatoire. Preuves secrètes, dessins, cadenas à énigmes et correction finale.">
 <style>
-:root{--bg:#0e1420;--card:#18213300;--box:#182133;--ink:#eee7d8;--mute:#9aa4b8;--gold:#e0b45c;--red:#d9636b;--line:#2c3850}
+:root{--bg:#0e1420;--box:#182133;--ink:#eee7d8;--mute:#9aa4b8;--gold:#e0b45c;--red:#e5767d;--ok:#6fcf97;--line:#2c3850}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}
 h1,h2,h3{font-family:Georgia,serif;line-height:1.2;margin:.2em 0 .5em}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-main{max-width:620px;margin:auto;padding:16px 16px 60px}
+main{max-width:620px;margin:auto;padding:12px 16px 60px}
 .box{background:var(--box);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}
 button,input,select{font:inherit;border-radius:9px;border:1px solid var(--line);padding:11px 14px;background:#222d45;color:var(--ink)}
-button{cursor:pointer}button.go{background:var(--gold);color:#17120a;border:0;font-weight:700;width:100%}
-input,select{width:100%;margin:6px 0}
+button{cursor:pointer}button.go{background:var(--gold);color:#17120a;border:0;font-weight:700;width:100%;margin-top:8px}
+input,select{width:100%;margin:6px 0 12px}
 nav{display:flex;gap:6px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
 nav button{flex:1;padding:9px 2px;font-size:14px}nav button.on{border-color:var(--gold);color:var(--gold)}
 details{background:var(--box);border:1px solid var(--line);border-radius:12px;margin:10px 0;padding:0 14px}
@@ -23,7 +23,15 @@ summary{padding:13px 0;cursor:pointer;font-weight:600}details>div{padding:0 0 12
 .paper{background:#eadfc4;color:#2a2118;border-radius:4px;padding:12px;font-family:Georgia,serif;transform:rotate(-.6deg);margin:6px 0}
 .mono{font-family:ui-monospace,monospace;font-size:14px}
 .mute{color:var(--mute);font-size:14px}.err{color:var(--red)}.gold{color:var(--gold)}
-svg{width:100%;height:auto}
+svg{width:100%;height:auto;display:block;margin:6px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{position:relative;padding:8px;text-align:left;border-radius:14px}
+.tile b{display:block;font-family:Georgia,serif;line-height:1.2}.tile small{color:var(--mute)}
+.tile.done{border:2px solid var(--ok)}
+.check{position:absolute;top:2px;right:2px;background:var(--ok);color:#08210f;border-radius:50%;width:30px;height:30px;display:grid;place-items:center;font-weight:900}
+.sus{display:grid;grid-template-columns:54px 1fr;gap:10px;align-items:center;margin:8px 0}.sus svg{margin:0}
+.bub{background:#2a3856;border-radius:14px 14px 14px 3px;padding:8px 12px;margin:6px 0;max-width:85%}
+.r{border-left:5px solid var(--ok)}.w{border-left:5px solid var(--red)}
 </style>
 </head>
 <body>
@@ -31,11 +39,20 @@ svg{width:100%;height:auto}
 <main id="app"></main>
 <script>
 "use strict";
-const KEY="larme-v1";
-const fresh=()=>({stage:0,tab:"c",hints:0,fails:0,msg:"",open:{}});
-let S=fresh();
+let S={cur:null,done:{},saves:{}};
 const app=document.getElementById("app");
-
+const fresh=()=>({stage:0,tab:"c",hints:0,fails:0,msg:"",open:{},ans:null,last:""});
+let C; /* partie en cours */
+const svg=(vb,body,label)=>`<svg viewBox="${vb}" role="img" aria-label="${label}">${body}</svg>`;
+const txt=(x,y,t,f="#eee7d8",z=11)=>`<text x="${x}" y="${y}" fill="${f}" font-size="${z}" text-anchor="middle">${t}</text>`;
+const face=(skin,hair,long,acc="")=>svg("0 0 50 50",`<circle cx="25" cy="25" r="25" fill="#2c3850"/>${long?`<rect x="11" y="12" width="28" height="32" rx="13" fill="${hair}"/>`:""}<path d="M8 50q17-20 34 0" fill="#56688f"/><circle cx="25" cy="23" r="11" fill="${skin}"/><path d="M13 22q1-15 12-14t12 14q-6-9-12-7t-12 7" fill="${hair}"/><circle cx="21" cy="24" r="1.4" fill="#222"/><circle cx="29" cy="24" r="1.4" fill="#222"/>${acc}`,"portrait");
+const glasses=`<g fill="none" stroke="#222"><circle cx="21" cy="24" r="4"/><circle cx="29" cy="24" r="4"/></g>`;
+const who=(f,n,t)=>`<div class="sus">${f}<div><b>${n}</b><br><span class="mute">${t}</span></div></div>`;
+const clock=(x,y,h,m,r=28)=>{const p=(a,l)=>`${x+l*Math.sin(a)},${y-l*Math.cos(a)}`;return `<circle cx="${x}" cy="${y}" r="${r}" fill="#eadfc4" stroke="#e0b45c" stroke-width="3"/>${[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>`<circle cx="${p(i*Math.PI/6,r-5).replace(",",'" cy="')}" r="1.3" fill="#2a2118"/>`).join("")}<g stroke="#2a2118" stroke-linecap="round"><line x1="${x}" y1="${y}" x2="${p((h%12+m/60)*Math.PI/6,r*.5).replace(",",'" y2="')}" stroke-width="3.5"/><line x1="${x}" y1="${y}" x2="${p(m*Math.PI/30,r*.78).replace(",",'" y2="')}" stroke-width="2"/></g>`};
+let ev=(id,title,body)=>`<details data-id="${id}" ${C&&C.open[id]?"open":""}><summary>${title}</summary><div>${body}</div></details>`;
+const P=t=>`<div class="paper">${t}</div>`;
+/* ---------- Affaire 1 ---------- */
+function larme(){
 const map=`<svg viewBox="0 0 320 190" role="img" aria-label="Plan du manoir" fill="none" stroke="#e0b45c" font-size="11">
 <rect x="4" y="4" width="312" height="182" rx="4"/>
 <path d="M110 4V110M210 4V110M4 110H316M160 110V186"/>
@@ -46,8 +63,6 @@ const map=`<svg viewBox="0 0 320 190" role="img" aria-label="Plan du manoir" fil
 <text x="82" y="145">Entrée · porche</text><text x="82" y="161">(neige dehors)</text>
 <text x="238" y="145">Office · cave</text><text x="238" y="161">(disjoncteur)</text></g></svg>`;
 
-const ev=(id,title,body)=>`<details data-id="${id}" ${S.open[id]?"open":""}><summary>${title}</summary><div>${body}</div></details>`;
-const P=t=>`<div class="paper">${t}</div>`;
 
 /* preuves par acte : c = commun, a = détective 1, b = détective 2 */
 const E=[
@@ -93,74 +108,154 @@ const Q=[
 ["how","Comment le noir a-t-il été provoqué ?",["Un complice à la cave","La tempête de neige","Une minuterie sur le radiateur","Hugo a coupé le disjoncteur"],2],
 ["why","Pourquoi agir précisément ce soir ?",["Pour rembourser la banque avant minuit","Le test annoncé pour le 26 allait révéler la copie","Pour faire accuser Victor","Léonie allait publier un article"],1]];
 
-function cover(who){return `<div class="box"><h3>🤫 Dossier secret du Détective ${who}</h3><p>L'autre ne doit pas regarder l'écran. Tu peux lui <b>raconter</b> tes preuves, mais pas les lui montrer.</p><button class="go" data-act="reveal">Je suis le Détective ${who}, ouvrir</button></div>`}
 
+const add=(id,x)=>{for(const s of E)for(const k of ["c","a","b"])s[k]=s[k].map(h=>h.includes(`data-id="${id}"`)?h.replace("</div></details>",x+"</div></details>"):h)};
+add("sus",who(face("#f0c8a0","#6b4423"),"Victor","le neveu")+who(face("#e8b48c","#222",true),"Inès","restauratrice")+who(face("#d9a074","#bbb",false,glasses),"Hugo","majordome")+who(face("#8d5a3b","#1b1b1b",true),"Léonie","journaliste")+who(face("#f0c8a0","#888",false,glasses),"Marc","assureur"));
+add("a3",svg("0 0 300 80",`<rect width="300" height="80" rx="8" fill="#dfe8f5"/>`+[30,80,130,180,230].map((x,i)=>`<ellipse cx="${x}" cy="${i%2?30:20}" rx="14" ry="7" fill="#8fa3c2"/><ellipse cx="${270-x}" cy="${i%2?64:54}" rx="14" ry="7" fill="#8fa3c2"/>`).join(""),"empreintes aller et retour dans la neige"));
+add("faits",svg("0 0 300 80",clock(80,40,11,0)+clock(220,40,11,6)+txt(150,45,"→ noir →","#e0b45c",14),"de 23h00 à 23h06"));
+add("globe",svg("0 0 120 110",`<circle cx="60" cy="48" r="40" fill="#9fc7ee" opacity=".5"/><path d="M60 24l-16 28h32z" fill="#3f8f5f"/><path d="M28 80h64l8 22H20z" fill="#8a5a33"/><path d="M52 90l8-7 8 7-8 8z" fill="#3b7bff"/>`,"boule à neige avec un saphir sous le socle"));
+add("cendres",svg("0 0 200 60",`<ellipse cx="100" cy="45" rx="90" ry="12" fill="#555"/><path d="M80 42q10-22 22-4q14 12-8 12q-14 1-14-8" fill="#4aa8ff"/><path d="M125 45l8-12 3 10 8-8-2 14z" fill="#e0b45c"/>`,"verre bleu fondu et griffe dorée"));
+return {id:"larme",nom:"La Larme de Minuit",niv:"★★☆",intro:"Réveillon au manoir Valcourt. À 23h, tout s'éteint. Six minutes plus tard, le saphir d'Hélène a disparu. La route est coupée : <b>le coupable est encore dans la maison</b>.",
+art:`<rect width="160" height="90" fill="#16264a"/><circle cx="130" cy="20" r="10" fill="#f4e7b0"/><path d="M20 80V45L50 25l30 20 20-12 30 22v25z" fill="#2b2440"/><path d="M35 55h10v10H35zM60 55h10v10H60zM100 55h10v10h-10z" fill="#ffd36b"/><path d="M0 78q80-12 160 0v12H0z" fill="#dfe8f5"/><path d="M135 50l10 12-10 12-10-12z" fill="#3b7bff"/>`,
+titres:["La disparition","La clé et le billet","La pierre retrouvée"],E,locks,
+Q:Q.map((q,i)=>[...q,["Hugo lui a prêté le double de la clé à 16h, et la minuterie de sa mallette a disparu.","Un vrai saphir ne fond pas : la goutte de verre prouve que la vitrine contenait une copie.","La minuterie réglée sur 23h a lancé le radiateur, qui a fait sauter le courant.","À 21h, Marc annonce le test du 26 : la copie allait être démasquée."][i]]),
+verite:"Inès, menacée de saisie, remplace la pierre par une copie pendant le nettoyage et cache la vraie dans la boule à neige. Quand Marc annonce un test, elle fait sauter le courant, reprend la copie et la jette au feu."};
+}
+
+/* ---------- Affaire 2 ---------- */
+function violon(){
+const train=svg("0 0 320 100",`<rect x="2" y="20" width="316" height="58" rx="10" fill="#33456b"/>`+[1,2,3,4,5].map(n=>`<rect x="${8+(n-1)*55}" y="30" width="48" height="38" rx="4" fill="#ffd98a"/>${txt(32+(n-1)*55,54,n,"#2a2118",18)}`).join("")+`<rect x="284" y="30" width="28" height="38" fill="#222d45"/>${txt(298,54,"🧳","#fff",14)}<circle cx="40" cy="83" r="9" fill="#888"/><circle cx="270" cy="83" r="9" fill="#888"/>`+txt(40,14,"← locomotive","#e0b45c")+txt(284,14,"bagages →","#e0b45c"),"voiture-lits avec cinq cabines et le fourgon à bagages");
+const grille=svg("0 0 240 240",["ABCDE","FGHIJ","KLMNO","PQRST","UVXYZ"].map((r,i)=>[...r].map((c,j)=>`<rect x="${40+j*38}" y="${40+i*38}" width="36" height="36" rx="4" fill="#eadfc4"/>${txt(58+j*38,64+i*38,c,"#2a2118",17)}`).join("")+txt(22,64+i*38,i+1,"#e0b45c",15)+txt(58+i*38,28,i+1,"#e0b45c",15)).join(""),"carré de 25 lettres numéroté");
+const E=[
+{c:[
+ev("v1","🚆 La voiture-lits",train),
+ev("v2","📋 Les faits","<p>Train de nuit Paris–Vienne. Entre 1h et 2h, le violon de la soliste <b>Clara</b> disparaît de sa cabine. La porte n'a pas été forcée et Clara ne s'est pas réveillée.</p><p>Aucun arrêt avant 6h : <b>le violon est encore à bord</b>.</p>"),
+ev("v3","👥 À bord",who(face("#f0c8a0","#c98a3c",true),"Clara","la soliste, victime")+who(face("#e8b48c","#333",false,glasses),"Anton","son agent")+who(face("#8d5a3b","#1b1b1b",true),"Mila","violoniste rivale")+who(face("#f0c8a0","#ddd",true,glasses),"Jeanne","vieille dame charmante")+who(face("#d9a074","#6b4423"),"Félix","luthier")+who(face("#f0c8a0","#222",false,`<path d="M12 14h26l-3-8H15z" fill="#1f3a66"/>`),"Oskar","contrôleur, possède un passe")),
+ev("v4","🗣️ Déclarations","<div class='bub'><b>Anton :</b> J'étais au wagon-bar.</div><div class='bub'><b>Mila :</b> Je dormais.</div><div class='bub'><b>Jeanne :</b> À mon âge, je dors à 22h.</div><div class='bub'><b>Félix :</b> Je dormais aussi.</div><div class='bub'><b>Oskar :</b> J'ai fait ma ronde.</div>")],
+a:[ev("va1","📝 Plan de cabines (déchiré, moitié 1)",P("• Clara dort exactement au milieu.<br>• Mila n'a <b>pas</b> une cabine voisine de celle de Clara.")),ev("va2","🧾 Ticket du wagon-bar",P("Anton — 1h05 : café<br>1h35 : café<br>1h55 : addition"))],
+b:[ev("vb1","📝 Plan de cabines (déchiré, moitié 2)",P("• La cabine d'Anton est entre celle de Clara et celle de Mila, et touche les deux.<br>• Jeanne a le plus petit numéro de la voiture.")),ev("vb2","💼 Dans la sacoche d'Anton",P("Assurance du violon <b>doublée</b> il y a trois jours."))]},
+{c:[
+ev("v5","🍵 La tasse de Clara","<p>Une tasse de tisane sur sa tablette. Au fond, un dépôt blanc : un <b>somnifère</b>.</p>"+svg("0 0 140 80",`<path d="M35 30h60v25q-30 28-60 0z" fill="#eadfc4"/><path d="M95 35q22 2 0 18" fill="none" stroke="#eadfc4" stroke-width="5"/><path d="M50 22q-8-10 0-18M70 22q-8-10 0-18" fill="none" stroke="#9aa4b8" stroke-width="3"/><ellipse cx="65" cy="58" rx="18" ry="4" fill="#fff"/>`,"tasse avec un dépôt blanc")),
+ev("v6","🎫 Coincé dans la serrure de Clara","<p>Un coin de billet plié, qui empêchait le verrou de s'enclencher.</p>"+P("…OITURE 7 · CAB…<br><i>(le numéro est arraché)</i>"))],
+a:[ev("va3","🔠 Le carré du télégraphiste",grille+"<p>Chaque lettre = deux chiffres. Ici, on lit <b>la colonne d'abord</b>, puis la ligne.</p>"),ev("va4","🚬 Aveu de Mila","<p>« J'ai menti : à 1h10 je fumais dans le couloir. J'ai entendu des <b>roulettes</b> partir vers les bagages, puis une petite toux. »</p>")],
+b:[ev("vb3","✉️ Mot trouvé sous une banquette",P("<span class='mono'>31 · 53 · 43 · 54 · 34 · 51 · 21 · 11 · 44 · 44 · 51</span><br><i>« Elle voyagera dedans. »</i>")),ev("vb4","😴 Enregistrement de Félix","<p>Son application de sommeil : <b>ronflements sans interruption</b> de 0h15 à 3h.</p>")]},
+{c:[
+ev("v7","📒 Registre du fourgon à bagages",P("Étui de violoncelle — billet cabine <b>5</b><br>Étui de contrebasse — billet cabine <b>1</b><br>Malle d'outils — billet cabine <b>2</b>")),
+ev("v8","🎻 Dans la contrebasse","<p>L'étui ne contient aucune contrebasse : seulement <b>le violon de Clara</b>, enveloppé dans un châle de laine.</p>"),
+ev("v9","🖼️ Photo cachée dans la doublure","<p>Une jeune femme, 1944, tient un violon dont la tête porte une <b>entaille en forme d'étoile</b>. La même que sur le violon de Clara. Au dos : « Maman ».</p>")],
+a:[ev("va5","🕐 Ronde d'Oskar",P("0h30 : quelqu'un apporte une tisane à Clara.<br>1h00 – 1h45 : voiture 9, un passager malade."))],
+b:[ev("vb5","💊 Trousse de toilette, cabine 1",P("Somnifères : deux comprimés manquants."))]}];
+const locks=[
+{t:"🔒 Le plan des cabines",q:"Tapez les initiales des occupants, de la cabine 1 à la cabine 5 (5 lettres).",mode:"text",ok:v=>v.replace(/[^a-z]/g,"")==="jfcam",h:["Réunissez les quatre phrases des deux moitiés.","Placez d'abord Clara (3) et Jeanne (1). Où peut aller Mila ?","Mila est en 5, Anton en 4. Il reste Félix."]},
+{t:"🔒 Le mot chiffré",q:"Où voyage le violon ?",mode:"text",ok:v=>v.replace(/[^a-z]/g,"")==="contrebasse",h:["L'un a le mot, l'autre la grille et la règle.","31 = colonne 3, ligne 1 : c'est un C.","Les quatre premières lettres : C, O, N, T."]}];
+return {id:"violon",nom:"Le Violon du train de nuit",niv:"★★★",intro:"Quelque part entre Strasbourg et Vienne, un violon précieux s'est volatilisé. La soliste dormait à un mètre de là.",
+art:`<rect width="160" height="90" fill="#231c3d"/><rect x="10" y="35" width="140" height="35" rx="8" fill="#8c2f3b"/><path d="M22 43h20v15H22zM52 43h20v15H52zM82 43h20v15H82zM112 43h20v15h-20z" fill="#ffd98a"/><circle cx="35" cy="73" r="7" fill="#999"/><circle cx="125" cy="73" r="7" fill="#999"/><path d="M0 81h160" stroke="#999" stroke-width="2"/><text x="80" y="24" font-size="20" text-anchor="middle">🎻</text>`,
+titres:["Porte close","La tisane","Le fourgon"],E,locks,
+Q:[["who","Qui a pris le violon ?",["Anton","Mila","Jeanne","Félix","Oskar"],2,"La contrebasse est enregistrée sur le billet de la cabine 1, celle de Jeanne."],
+["how","Comment est-elle ou est-il entré dans la cabine ?",["Avec le passe d'Oskar","Par la fenêtre","La porte bloquée ouverte par un bout de billet, Clara endormie par la tisane","Clara lui a ouvert à 1h"],2,"Le billet empêchait le verrou de se fermer et le somnifère faisait le reste."],
+["why","Quel est le mobile ?",["Toucher l'assurance","Reprendre un violon qui était à sa mère","Éliminer une rivale","Le revendre pour payer des dettes"],1,"La photo de 1944 montre la même entaille en étoile."],
+["alibi","Quel suspect, pourtant avec un bon mobile, est innocenté par un ticket ?",["Anton","Mila","Félix","Oskar"],0,"Ses cafés à 1h05 et 1h35 le placent au bar : l'assurance était une fausse piste."]],
+verite:"Jeanne apporte à 0h30 une tisane au somnifère et glisse un bout de son billet dans la serrure. Vers 1h, elle roule le violon jusqu'à son étui de contrebasse vide. Ce violon était celui de sa mère."};
+}
+
+/* ---------- Affaire 3 ---------- */
+function comete(){
+const bulbs=svg("0 0 240 280",[3,15,21,16,15,12,5].map((n,i)=>txt(18,30+i*38,i+1,"#e0b45c",15)+[16,8,4,2,1].map((b,j)=>`<circle cx="${60+j*38}" cy="${25+i*38}" r="14" fill="${n&b?"#ffd34d":"#27324c"}" stroke="#e0b45c"/>`).join("")).join(""),"sept rangées de cinq lampes allumées ou éteintes");
+const frame=(x,label)=>`<rect x="${x}" y="4" width="150" height="120" rx="6" fill="#24304d"/>`+clock(x+118,32,2,31,20)+`<circle cx="${x+60}" cy="62" r="17" fill="#e8b48c"/><path d="M${x+28} 124q32-55 64 0" fill="#444f70"/><rect x="${x+108}" y="96" width="20" height="18" fill="#eadfc4"/><path d="M${x+114} 92q-6-8 0-14M${x+122} 92q-6-8 0-14" stroke="#fff" fill="none"/>`+txt(x+75,140,label,"#e0b45c",12);
+const E=[
+{c:[
+ev("o1","🔭 Les faits",svg("0 0 300 110",`<rect width="300" height="110" rx="8" fill="#0a1230"/>`+[[20,20],[60,50],[110,18],[190,40],[260,22],[280,70],[40,85]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#fff"/>`).join("")+`<path d="M210 25L150 55" stroke="#bfe0ff" stroke-width="5" opacity=".4"/><circle cx="150" cy="55" r="6" fill="#fff"/><path d="M90 110v-20a45 40 0 0 1 90 0v20z" fill="#8d97ad"/><path d="M128 52l14 0 2 40h-14z" fill="#222d45"/>`,"une comète au-dessus de la coupole")+"<p>La nuit dernière, <b>Nadia</b> a photographié une comète inconnue. Cette nuit, ses images ont été <b>effacées du serveur</b>, depuis le poste de la salle serveur.</p><p>Le journal du serveur indique : <b>effacement à 03h12</b>.</p>"),
+ev("o2","👥 L'équipe",who(face("#f0c8a0","#999",false,glasses),"Paul","directeur")+who(face("#d9a074","#222"),"Sélim","stagiaire, voulait signer la découverte")+who(face("#f0c8a0","#c0562f",true),"Ingrid","collègue de Nadia")+who(face("#8d5a3b","#1b1b1b"),"Bruno","technicien, connaît tous les mots de passe")+who(face("#f3d2b0","#111",true,glasses),"Yuki","chercheuse invitée")),
+ev("o3","🗣️ Déclarations","<div class='bub'><b>Paul :</b> J'étais en visio avec Tokyo de 2h30 à 3h10.</div><div class='bub'><b>Ingrid :</b> Je dormais profondément.</div><div class='bub'><b>Sélim :</b> J'étais à la cuisine avec Yuki.</div><div class='bub'><b>Bruno :</b> Je réparais le moteur de la coupole.</div>")],
+a:[ev("oa1","💻 Photo de l'écran de Nadia",P("Prise hier soir. Horloge de l'ordinateur, réglée sur le serveur :")+svg("0 0 200 60",`<rect width="200" height="60" rx="8" fill="#111"/>`+txt(100,42,"22:58","#6fcf97",32),"écran affichant 22 heures 58")),ev("oa2","⌚ Montre connectée d'Ingrid","<p class='mono'>02h50 – 03h00 : 46 pas<br>03h00 – 05h00 : 0 pas</p>")],
+b:[ev("ob1","🕰️ La même photo, en plus large","<p>Derrière l'écran, l'horloge radio-pilotée du mur (toujours exacte) :</p>"+svg("0 0 200 90",clock(100,45,22,41,40),"horloge murale indiquant 22 heures 41")),ev("ob2","🍪 Cuisine","<p>Yuki confirme : elle et Sélim ont parlé de 2h15 à 3h20 sans se quitter.</p>")]},
+{c:[
+ev("o4","🚪 Journal de la porte de la salle serveur","<p>La porte utilise l'horloge du serveur.</p><p class='mono'>03h10 : ouverture (badge effacé)<br>03h14 : fermeture</p>"),
+ev("o5","💡 Le code de Nadia","<p>« J'ai une copie sur une carte mémoire. Pour me souvenir de sa cachette, j'ai dessiné les lampes du tableau de commande. »</p>")],
+a:[ev("oa3","💡 Le dessin de Nadia",bulbs)],
+b:[ev("ob3","📐 Note au dos d'un carnet",P("Les cinq lampes valent, de gauche à droite : <b>16 · 8 · 4 · 2 · 1</b>.<br>On additionne les lampes allumées. A = 1, B = 2, C = 3…")),ev("ob4","🔧 Carnet de Bruno",P("2h40 – 3h15 : moteur de la coupole démonté. Le relevé automatique de l'outil confirme qu'il a tourné sans pause sous sa main."))]},
+{c:[
+ev("o6","💾 La carte mémoire","<p>Les photos sont sauvées ! Il y a aussi une copie d'un courrier de la tutelle :</p>"+P("Sans découverte <b>signée par le directeur</b> avant le 31, l'observatoire perd son financement.")),
+ev("o7","🖥️ La visio de Paul : deux captures",svg("0 0 320 146",frame(4,"capture de 2h31")+frame(166,"capture de 2h55"),"deux images de la visio avec la même horloge et la même tasse fumante")+"<p>Regardez bien.</p>")],
+a:[ev("oa4","📧 Message de Tokyo",P("« Paul, votre image bougeait en boucle et vous ne répondiez à rien. Problème de connexion ? »"))],
+b:[ev("ob5","🧣 Dans la salle serveur",P("Sur le clavier : un bouton de manchette gravé <b>P.</b>"))]}];
+const locks=[
+{t:"🔒 La vraie heure",q:"À quelle heure les images ont-elles vraiment été effacées ? (4 chiffres, ex. 0145)",mode:"numeric",ok:v=>v.replace(/\D/g,"")==="0255",h:["Comparez l'écran et l'horloge murale.","L'horloge du serveur avance de 17 minutes.","03h12 moins 17 minutes."]},
+{t:"🔒 Les lampes",q:"Où est cachée la carte mémoire ?",mode:"text",ok:v=>v.replace(/[^a-z]/g,"")==="coupole",h:["Chaque rangée donne un nombre, chaque nombre une lettre.","Rangée 1 : 2 + 1 = 3, donc C.","Rangée 2 = O, rangée 3 = U."]}];
+return {id:"comete",nom:"La Comète effacée",niv:"★★★",intro:"Un observatoire isolé, une découverte historique… et des images qui disparaissent en pleine nuit.",
+art:`<rect width="160" height="90" fill="#0a1230"/><path d="M130 12L85 36" stroke="#bfe0ff" stroke-width="6" opacity=".4"/><circle cx="85" cy="36" r="5" fill="#fff"/><path d="M25 90V68a32 30 0 0 1 64 0v22z" fill="#8d97ad"/><path d="M52 40h10v30H52z" fill="#222d45"/><path d="M0 90l40-20 30 20zM90 90l40-30 30 30z" fill="#2b3658"/>`,
+titres:["L'heure fausse","La copie de secours","La visio"],E,locks,
+Q:[["who","Qui a effacé les images ?",["Paul","Sélim","Ingrid","Bruno","Yuki"],0,"Sa visio est truquée, le mobile est le sien et le bouton de manchette porte un P."],
+["when","À quelle heure la porte de la salle serveur s'est-elle vraiment ouverte ?",["02h53","03h10","03h27","02h55"],0,"La porte suit le serveur, qui avance de 17 minutes : 03h10 − 17 = 02h53."],
+["how","Comment l'alibi a-t-il été fabriqué ?",["Un complice a pris sa place","Une vidéo de lui passée en boucle","L'horloge murale a été reculée","La visio a eu lieu la veille"],1,"Même heure et même tasse fumante à 24 minutes d'écart."],
+["why","Pourquoi ?",["Se venger de Nadia","Vendre les images","Annoncer lui-même la découverte pour sauver le financement","Cacher une erreur de Bruno"],2,"Le courrier exige une découverte signée par le directeur."]],
+verite:"Paul lance une vidéo de lui en boucle, descend à la salle serveur à 02h53 et efface les images à 02h55 pour pouvoir les « redécouvrir » sous son nom. Les 46 pas d'Ingrid n'étaient qu'un aller aux toilettes."};
+}
+const CASES=[larme,violon,comete];
 let shown=false;
+const get=()=>CASES.map(f=>f()).find(k=>k.id===S.cur);
+const save=()=>{try{localStorage.setItem("cabinet-v2",JSON.stringify(S))}catch(e){}};
 function render(){
- try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
- let h="";
- if(S.stage===0){
-  h=`<p class="gold">Enquête à deux · 30 à 45 minutes</p><h1>La Larme de Minuit</h1>
-  <div class="box">${map}</div>
-  <p>Réveillon au manoir Valcourt. À 23h, tout s'éteint. Six minutes plus tard, le saphir d'Hélène a disparu. La route est coupée : <b>le coupable est encore dans la maison</b>.</p>
-  <div class="box"><b>Comment jouer</b><br>1. Choisissez qui est Détective 1 et Détective 2.<br>2. Lisez ensemble le dossier commun.<br>3. Passez-vous le téléphone pour les dossiers secrets.<br>4. Parlez, recoupez, ouvrez les cadenas.<br>5. Accusez. Ensemble.</div>
-  <button class="go" data-act="start">Commencer l'enquête</button>`;
- } else if(S.stage<=3){
-  const i=S.stage-1,e=E[i];
-  h=`<p class="gold">Acte ${S.stage} sur 3</p><h2>${["La disparition","La clé et le billet","La pierre retrouvée"][i]}</h2>
-  <nav>${[["c","Commun"],["a","Détective 1"],["b","Détective 2"],["x",i<2?"Cadenas":"Accuser"]].map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?"on":""}">${n}</button>`).join("")}</nav>`;
-  if(S.tab==="c") h+=E.slice(0,i+1).map((s,n)=>`<p class="mute">Acte ${n+1}</p>`+s.c.join("")).join("");
-  else if(S.tab==="a"||S.tab==="b"){
-   if(!shown) h+=cover(S.tab==="a"?1:2);
-   else h+=E.slice(0,i+1).map((s,n)=>`<p class="mute">Acte ${n+1}</p>`+s[S.tab].join("")).join("")+`<button class="go" data-act="hide">Refermer mon dossier</button>`;
+ save();
+ C=S.cur?S.saves[S.cur]:null;
+ if(!S.cur){
+  const list=CASES.map(f=>f()), n=list.filter(k=>S.done[k.id]).length;
+  app.innerHTML=`<p class="gold">Enquêtes à deux</p><h1>Le Cabinet des enquêtes</h1><p class="mute">${n} affaire(s) résolue(s) sur ${list.length}</p><div class="grid">${list.map(k=>{const v=S.saves[k.id],d=S.done[k.id];return `<button class="tile ${d?"done":""}" data-case="${k.id}">${d?'<span class="check" aria-label="résolue">✓</span>':""}${svg("0 0 160 90",k.art,k.nom)}<b>${k.nom}</b><small>${k.niv} · ${v&&v.stage>0&&v.stage<4?"en cours":d?"rejouer":"à résoudre"}</small></button>`}).join("")}</div>`;
+  return;
+ }
+ const K=get(); let h=`<button data-act="home">← Toutes les enquêtes</button>`;
+ if(C.stage===0){
+  h+=`<p class="gold">30 à 45 minutes · ${K.niv}</p><h1>${K.nom}</h1><div class="box">${svg("0 0 160 90",K.art,K.nom)}</div><p>${K.intro}</p><div class="box"><b>Comment jouer</b><br>Lisez le dossier commun ensemble, puis passez-vous le téléphone pour les dossiers secrets. Racontez, ne montrez pas. Ouvrez les cadenas, puis accusez.</div><button class="go" data-act="start">Commencer</button>`;
+ } else if(C.stage<=3){
+  const i=C.stage-1,E=K.E;
+  h+=`<p class="gold">${K.nom} · Acte ${C.stage} sur 3</p><h2>${K.titres[i]}</h2><nav>${[["c","Commun"],["a","Détective 1"],["b","Détective 2"],["x",i<2?"Cadenas":"Accuser"]].map(([k,n])=>`<button data-tab="${k}" class="${C.tab===k?"on":""}">${n}</button>`).join("")}</nav>`;
+  const acts=k=>E.slice(0,i+1).map((s,n)=>`<p class="mute">Acte ${n+1}</p>`+s[k].join("")).join("");
+  if(C.tab==="c")h+=acts("c");
+  else if(C.tab==="a"||C.tab==="b"){
+   const d=C.tab==="a"?1:2;
+   h+=shown?acts(C.tab)+`<button class="go" data-act="hide">Refermer mon dossier</button>`:`<div class="box"><h3>🤫 Dossier secret du Détective ${d}</h3><p>L'autre ne regarde pas l'écran.</p><button class="go" data-act="reveal">Je suis le Détective ${d}, ouvrir</button></div>`;
   } else if(i<2){
-   const L=locks[i];
-   h+=`<div class="box"><h3>${L.t}</h3><p>${L.q}</p><input id="code" inputmode="${L.mode}" autocomplete="off" aria-label="Réponse"><button class="go" data-act="try">Ouvrir</button><p class="err" role="status">${S.msg}</p></div>
-   <button data-act="hint">💡 Indice (${S.hints} utilisé·s)</button>${L.h.slice(0,S.open["hint"+i]||0).map(t=>`<div class="box">${t}</div>`).join("")}`;
+   const L=K.locks[i];
+   h+=`<div class="box"><h3>${L.t}</h3><p>${L.q}</p><input id="code" inputmode="${L.mode}" autocomplete="off" aria-label="Réponse"><button class="go" data-act="try">Ouvrir</button><p class="err" role="status">${C.msg}</p></div><button data-act="hint">💡 Indice (${C.hints} utilisé·s)</button>${L.h.slice(0,C.open["hint"+i]||0).map(t=>`<div class="box">${t}</div>`).join("")}`;
   } else {
-   h+=`<div class="box"><h3>⚖️ L'accusation finale</h3><p>Mettez-vous d'accord avant de valider.</p>${Q.map(q=>`<label>${q[1]}<select id="${q[0]}"><option value="">Choisir…</option>${q[2].map((o,n)=>`<option value="${n}" ${S.open[q[0]]===String(n)?"selected":""}>${o}</option>`).join("")}</select></label>`).join("")}<button class="go" data-act="accuse">Nous accusons !</button><p class="err" role="status">${S.msg}</p></div>`;
+   h+=`<div class="box"><h3>⚖️ L'accusation finale</h3><p><b>Une seule tentative</b> : mettez-vous d'accord.</p>${K.Q.map(q=>`<label>${q[1]}<select id="${q[0]}"><option value="">Choisir…</option>${q[2].map((o,n)=>`<option value="${n}" ${C.open[q[0]]===String(n)?"selected":""}>${o}</option>`).join("")}</select></label>`).join("")}<button class="go" data-act="accuse">Nous accusons !</button><p class="err" role="status">${C.msg}</p></div>`;
   }
  } else {
-  const score=S.hints+S.fails;
-  h=`<h1>🎉 Affaire résolue !</h1><p class="gold">${score===0?"Sans faute : détectives de légende.":score<=3?"Très beau duo d'enquêteurs.":"Vous avez fini par la coincer !"} Indices : ${S.hints} · Erreurs : ${S.fails}</p>
-  <div class="box"><h3>La vérité</h3>
-  <p><b>16h</b> : Inès, menacée de saisie, obtient le double de la clé. Seule avec la Larme, elle la remplace par une copie en verre.</p>
-  <p>Elle cache le vrai saphir dans la boule à neige qu'elle répare, puis le rend à Hélène à 20h. Personne ne cherchera là.</p>
-  <p><b>21h</b> : Marc annonce un test le 26. La copie va être démasquée. Il faut la faire disparaître.</p>
-  <p>Elle branche sa minuterie sur le radiateur. <b>23h</b> : noir. Elle ouvre la vitrine, reprend la copie, la jette au feu et abandonne la clé dans l'entrée.</p>
-  <p>Un « cambriolage » : l'assurance paie, tout le monde cherche une pierre volée, et le vrai saphir attend.</p></div>
-  <div class="box"><b>Les fausses pistes</b><br>Victor suppliait sa banque. Hugo mentait pour cacher qu'il avait prêté la clé. Léonie fouillait des papiers. Marc tournait des partitions.</div>
-  <button class="go" data-act="reset">Rejouer depuis le début</button>`;
+  const good=K.Q.filter(q=>C.ans[q[0]]===String(q[3])).length;
+  h+=`<h1>${good===K.Q.length?"🎉 Affaire résolue !":"📁 Affaire bouclée"}</h1><p class="gold">${good} bonne(s) réponse(s) sur ${K.Q.length} · Indices : ${C.hints} · Erreurs aux cadenas : ${C.fails}</p><h3>Votre correction</h3>${K.Q.map(q=>{const ok=C.ans[q[0]]===String(q[3]);return `<div class="box ${ok?"r":"w"}"><b>${ok?"✅":"❌"} ${q[1]}</b><br>Vous : ${q[2][C.ans[q[0]]]}${ok?"":`<br><span class="gold">Il fallait : ${q[2][q[3]]}</span>`}<p class="mute">${q[4]}</p></div>`}).join("")}<div class="box"><h3>La vérité</h3><p>${K.verite}</p></div><button class="go" data-act="reset">Rejouer cette enquête</button><button class="go" data-act="home">Choisir une autre enquête</button>`;
  }
  app.innerHTML=h;
 }
-
-app.addEventListener("toggle",e=>{const id=e.target.dataset.id;if(id){S.open[id]=e.target.open;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(x){}}},true);
-app.addEventListener("change",e=>{if(e.target.tagName==="SELECT"){S.open[e.target.id]=e.target.value}});
+app.addEventListener("toggle",e=>{const id=e.target.dataset.id;if(id&&C){C.open[id]=e.target.open;save()}},true);
+app.addEventListener("change",e=>{if(e.target.tagName==="SELECT"){C.open[e.target.id]=e.target.value;save()}});
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.id==="code")app.querySelector('[data-act="try"]').click()});
 app.addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
- if(b.dataset.tab){S.tab=b.dataset.tab;shown=false;S.msg="";return render()}
- const a=b.dataset.act,i=S.stage-1;
- if(a==="start"){S.stage=1;scrollTo(0,0)}
+ const a=b.dataset.act;
+ if(b.dataset.case){S.cur=b.dataset.case;S.saves[S.cur]=S.saves[S.cur]||fresh();shown=false;scrollTo(0,0);return render()}
+ if(a==="home"){S.cur=null;shown=false;scrollTo(0,0);return render()}
+ if(b.dataset.tab){C.tab=b.dataset.tab;shown=false;C.msg="";return render()}
+ const K=get(),i=C.stage-1;
+ if(a==="start"){C.stage=1;scrollTo(0,0)}
  if(a==="reveal")shown=true;
- if(a==="hide"){shown=false;S.tab="c";scrollTo(0,0)}
- if(a==="hint"){const k="hint"+i,n=S.open[k]||0;if(n<3){S.open[k]=n+1;S.hints++}}
+ if(a==="hide"){shown=false;C.tab="c";scrollTo(0,0)}
+ if(a==="hint"){const k="hint"+i,n=C.open[k]||0;if(n<3){C.open[k]=n+1;C.hints++}}
  if(a==="try"){
   const v=document.getElementById("code").value.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
-  if(locks[i].ok(v)){S.stage++;S.tab="c";S.msg="";shown=false;scrollTo(0,0)}else{S.fails++;S.msg="Ça ne s'ouvre pas…"}}
+  if(K.locks[i].ok(v)){C.stage++;C.tab="c";C.msg="";shown=false;scrollTo(0,0)}else{C.fails++;C.msg="Ça ne s'ouvre pas…"}}
  if(a==="accuse"){
-  if(Q.some(q=>!S.open[q[0]])){S.msg="Répondez aux quatre questions."}
-  else{const good=Q.filter(q=>S.open[q[0]]===String(q[3])).length;
-   if(good===4){S.stage=4;S.msg="";scrollTo(0,0)}else{S.fails++;S.msg=good+" réponse(s) juste(s) sur 4. Reprenez les preuves."}}}
- if(a==="reset"){S=fresh();shown=false;scrollTo(0,0)}
+  if(K.Q.some(q=>!C.open[q[0]]))C.msg="Répondez à toutes les questions.";
+  else{C.ans={};for(const q of K.Q)C.ans[q[0]]=C.open[q[0]];C.stage=4;C.msg="";S.done[S.cur]=true;scrollTo(0,0)}}
+ if(a==="reset"){S.saves[S.cur]=fresh();shown=false;scrollTo(0,0)}
  render();
 });
-
 function start(d){
- let s=d&&d.stage!==undefined?d:null;
- if(!s){try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}}
- if(s)S=Object.assign(fresh(),s);
+ let s=d&&d.saves?d:null;
+ if(!s){try{s=JSON.parse(localStorage.getItem("cabinet-v2"))}catch(e){}}
+ if(s)S=s;
+ else{ /* la première enquête déjà terminée reste cochée */
+  try{const old=JSON.parse(localStorage.getItem("larme-v1"));if(old&&old.stage===4)S.done.larme=true;else if(old&&old.stage>0)S.saves.larme=Object.assign(fresh(),old)}catch(e){}
+ }
  render();
 }
 window.claude?.hot?.snapshot(()=>S);

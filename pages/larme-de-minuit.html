@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le Cabinet des enquêtes</title>
-<meta name="claude:search" content="Jeu d'enquêtes coopératif à deux, en français, avec trois affaires : un saphir volé dans un manoir, un violon disparu dans un train de nuit et une découverte effacée dans un observatoire. Preuves secrètes, dessins, cadenas à énigmes et correction finale.">
+<meta name="claude:search" content="Jeu d'enquêtes coopératif à deux, en français, avec cinq affaires : un mort en coulisses, un corps au pied d'un phare, un saphir volé dans un manoir, un violon disparu dans un train de nuit et une découverte effacée dans un observatoire. Preuves secrètes, dessins, cadenas à énigmes et correction finale.">
 <style>
 :root{--bg:#0e1420;--box:#182133;--ink:#eee7d8;--mute:#9aa4b8;--gold:#e0b45c;--red:#e5767d;--ok:#6fcf97;--line:#2c3850}
 *{box-sizing:border-box}
@@ -191,7 +191,93 @@ Q:[["who","Qui a effacé les images ?",["Paul","Sélim","Ingrid","Bruno","Yuki"]
 ["why","Pourquoi ?",["Se venger de Nadia","Vendre les images","Annoncer lui-même la découverte pour sauver le financement","Cacher une erreur de Bruno"],2,"Le courrier exige une découverte signée par le directeur."]],
 verite:"Paul lance une vidéo de lui en boucle, descend à la salle serveur à 02h53 et efface les images à 02h55 pour pouvoir les « redécouvrir » sous son nom. Les 46 pas d'Ingrid n'étaient qu'un aller aux toilettes."};
 }
-const CASES=[larme,violon,comete];
+/* ---------- Meurtre 1 ---------- */
+function rideau(){
+const glass=(x,thread,label)=>`<path d="M${x} 20h50l-8 45q-17 14-34 0z" fill="#9fc7ee" opacity=".55"/><path d="M${x+10} 45h30l-3 18q-12 9-24 0z" fill="#a3324a"/><path d="M${x+25} 72v22M${x+10} 96h30" stroke="#9fc7ee" stroke-width="4"/>${thread?`<path d="M${x+19} 82q6 6 13 0q-3 12 3 16" stroke="#ff4d4d" stroke-width="3" fill="none"/>`:""}`+txt(x+25,115,label);
+const E=[
+{c:[
+ev("r1","🎭 Les faits","<p>Soir de première. À <b>22h30</b>, le metteur en scène <b>Viktor Lorne</b> est retrouvé mort dans sa loge, empoisonné, un verre à la main.</p><p>À <b>22h15</b>, plusieurs personnes l'ont entendu crier à travers la porte : <b>« Sortez ! »</b></p>"+P("Acte I : 21h00 – 21h30<br>Entracte : 21h30 – 21h50<br>Acte II : 21h50 – 22h45")),
+ev("r2","👥 La troupe",who(face("#d9a074","#111"),"Marc","acteur, renvoyé par Viktor la veille")+who(face("#f0c8a0","#8a2f2f",true),"Élise","l'actrice principale, ex de Viktor")+who(face("#f0c8a0","#6b4423",true,glasses),"Nora","habilleuse")+who(face("#e8b48c","#bbb",false,glasses),"Paul","producteur ruiné")+who(face("#8d5a3b","#1b1b1b"),"Jonas","régisseur")),
+ev("r3","🗣️ Déclarations","<div class='bub'><b>Marc :</b> J'ai dit qu'il le paierait. Des mots.</div><div class='bub'><b>Élise :</b> À 22h15, j'étais sur scène devant 400 personnes.</div><div class='bub'><b>Nora :</b> À 22h15, j'étais devant sa porte, avec Paul. On l'a entendu.</div>")],
+a:[ev("ra1","📜 Page du texte, annotée par Viktor",P("1. « Je cherche la lumière depuis l'aube, madame. »<br>2. « Prenez le manteau et partez sans bruit. »<br>3. « Un fil retient parfois tout un destin. »<br>4. « La rose rouge ment à qui la cueille. »")),ev("ra2","💢 Témoin","<p>La veille, Marc a jeté une chaise. Paul touche une grosse assurance si le spectacle est annulé.</p>")],
+b:[ev("rb1","🔖 Marque-page de Viktor",P("<span class='mono'>1-2 · 2-2 · 3-2 · 4-3</span><br><i>(réplique – mot)</i>")),ev("rb2","🎙️ Jonas, le régisseur","<p>« Toutes les répétitions sont enregistrées. Chaque loge a un haut-parleur relié à la régie. »</p>")]},
+{c:[
+ev("r4","🍷 Les deux verres",svg("0 0 240 122",glass(40,true,"dans sa main")+glass(150,false,"sur la table"),"le verre au fil rouge est dans la main de Viktor")+"<p>Le poison est dans le verre <b>au fil rouge</b>. L'autre, intact, a été resté sur la table de la loge.</p>"),
+ev("r5","📓 Carnet de Viktor, dernière page",P("« Entracte. Deux verres. Le fil rouge, c'est le sien. »"))],
+a:[ev("ra3","🚪 Qui est passé à la loge (après 21h30)","<p>Quatre personnes : <b>M</b>arc, <b>P</b>aul, <b>N</b>ora, <b>J</b>onas.</p>"+P("• Jonas est passé en dernier.<br>• Marc et Nora ne se sont pas succédé."))],
+b:[ev("rb3","👂 Le portier",P("• Paul est passé juste avant Nora.")),ev("rb4","🍸 Ticket du bar","<p class='mono'>Marc : 21h33 → 21h49, au comptoir</p>")]},
+{c:[
+ev("r6","🕰️ Note de Jonas","<p>« À <b>21h55</b> j'ai frappé pour les notes de l'entracte. Aucune réponse. Viktor ne les ratait <b>jamais</b>. »</p>"),
+ev("r7","📱 Téléphone de Viktor","<p>Un message reçu à <b>21h42</b>, jamais lu. D'après le médecin, le poison agit en moins de dix minutes.</p>"),
+ev("r8","🔐 Le coffre de la loge","<p>Quatre chiffres. Viktor a laissé ses essais notés pour ne pas se tromper : chacun de vous en a trois.</p>")],
+a:[ev("ra4","🔢 Essais (moitié 1)",P("<span class='mono'>1234</span> : 2 chiffres justes, mal placés<br><span class='mono'>5678</span> : 1 juste, mal placé<br><span class='mono'>9012</span> : 2 justes, mal placés"))],
+b:[ev("rb5","🔢 Essais (moitié 2)",P("<span class='mono'>7351</span> : 1 bien placé et 2 mal placés<br><span class='mono'>4190</span> : 2 bien placés<br><span class='mono'>8063</span> : 1 bien placé"))]},
+{c:[
+ev("r9","💌 Lettre dans le coffre",P("« Élise ne me quittera pas pour un autre théâtre. Ce soir, après son dernier verre, il n'y aura plus de dernier acte pour elle. — V. »")),
+ev("r10","🧾 Aussi dans le coffre","<p>La facture du poison, au nom de <b>Viktor</b>.</p>"),
+ev("r11","🎚️ Journal de la régie",P("<span class='mono'>22h15:02 — piste « Sortez ! » (répétition du 3) → haut-parleur LOGE V.<br>Commande : tablette « COSTUMES »</span>"))],
+a:[ev("ra5","🧵 Registre des costumes",P("21h36 — Nora : retouche, loge de Viktor.<br>La tablette « COSTUMES » ne quitte jamais sa poche.")),ev("ra6","📷 Vieille photo","<p>Deux fillettes au même sourire. Au dos : « Élise et Nora, sœurs pour la vie ».</p>")],
+b:[ev("rb6","📞 Relevé d'Élise","<p>De 21h31 à 21h49 : en appel vidéo dans sa propre loge, sans interruption.</p>")]}];
+const locks=[
+{t:"🔒 Le message caché",q:"Que faut-il chercher ? (2 mots)",mode:"text",ok:v=>v.replace(/[^a-z]/g,"").endsWith("filrouge"),h:["L'un a le texte, l'autre les positions.","« 1-2 » : réplique 1, deuxième mot.","Le premier mot est « cherche »."]},
+{t:"🔒 L'ordre des visites",q:"Les 4 initiales, dans l'ordre de passage.",mode:"text",ok:v=>v.replace(/[^a-z]/g,"")==="mpnj",h:["Jonas est 4e. Paul et Nora sont collés, Paul devant.","Testez les deux places possibles du duo Paul-Nora.","Si Marc passait après Nora, ils se suivraient."]},
+{t:"🔒 Le coffre",q:"Le code à 4 chiffres.",mode:"numeric",ok:v=>v==="7193",h:["Comparez 4190 et 8063 avec les autres essais.","Dans 4190, les deux bien placés sont le 1 et le 9.","Le code commence par 7."]}];
+return {id:"rideau",nom:"Mort en coulisses",niv:"★★★★★",duree:"60 minutes",intro:"Un cri derrière une porte, un verre empoisonné, et toute une troupe qui ment. Méfiez-vous de ce que vous croyez avoir entendu.",
+art:`<rect width="160" height="90" fill="#1b0f1d"/><path d="M0 0h45q0 50-30 90H0zM160 0h-45q0 50 30 90h15z" fill="#9d2438"/><path d="M80 10L55 80h50z" fill="#ffe9a8" opacity=".35"/><path d="M68 40h24l-4 18q-8 7-16 0zM80 62v14M70 77h20" fill="#9fc7ee" stroke="#9fc7ee" stroke-width="3"/>`,
+titres:["Le cri","Le mauvais verre","L'heure du crime","Le coffre"],E,locks,
+Q:[["qui","Qui a versé le poison dans le verre ?",["Marc","Élise","Nora","Paul","Viktor lui-même"],4,"La facture, la lettre et le carnet : Viktor a préparé le verre au fil rouge pour Élise."],
+["swap","Qui a échangé les verres, causant sa mort ?",["Élise","Nora","Marc","Jonas","Personne, il s'est trompé"],1,"Nora est à sa loge à 21h36. Élise est en appel dans la sienne, Marc au bar."],
+["heure","Quand Viktor est-il mort ?",["Vers 21h45","À 22h15, juste après le cri","À 22h29","Avant 21h"],0,"Message de 21h42 jamais lu, aucune réponse à 21h55."],
+["cri","Qu'était le cri de 22h15 ?",["Viktor agonisant","Marc imitant sa voix","Un enregistrement lancé à distance","Un bruit venu de la scène"],2,"La piste de répétition a été lancée depuis la tablette des costumes."],
+["pourquoi","Pourquoi Nora a-t-elle lancé ce cri ?",["Pour accuser Marc","Pour donner à sa sœur Élise un alibi en béton","Pour retarder le spectacle","Pour toucher l'assurance"],1,"À 22h15, Élise est sous les yeux de 400 témoins. Nora, elle, se place avec Paul devant la porte."]],
+verite:"Viktor voulait empoisonner Élise. Nora, venue à 21h36, l'a vu préparer les verres et les a échangés : il a bu son propre poison. Puis elle a fabriqué une fausse heure de mort avec un enregistrement, pour que personne ne puisse soupçonner sa sœur."};
+}
+
+/* ---------- Meurtre 2 ---------- */
+function phare(){
+const tide=svg("0 0 300 130",`<rect width="300" height="130" rx="8" fill="#0a1a33"/><path d="M20 110C90 110 90 25 150 25S210 110 280 110" fill="none" stroke="#6db3ff" stroke-width="3"/><line x1="20" y1="68" x2="280" y2="68" stroke="#e5767d" stroke-dasharray="6 5"/>`+txt(80,62,"passage","#e5767d")+txt(150,18,"pleine mer")+txt(40,125,"basse mer"),"courbe de marée et niveau du passage");
+const morse={B:"-...",A:".-",T:"-",E:".",U:"..-"};
+const flashes=svg("0 0 300 230",[..."BATEAU"].map((l,i)=>{let x=50;return txt(20,28+i*36,i+1,"#e0b45c",14)+[...morse[l]].map(s=>{const w=s==="-"?48:14,r=`<rect x="${x}" y="${16+i*36}" width="${w}" height="16" rx="8" fill="#ffd34d"/>`;x+=w+12;return r}).join("")}).join(""),"six séries d'éclats longs et courts");
+const E=[
+{c:[
+ev("p1","🌊 Les faits",svg("0 0 300 120",`<rect width="300" height="120" rx="8" fill="#101c38"/><path d="M135 100l8-75h22l8 75z" fill="#e8e2d0"/><path d="M141 45h26M139 70h30" stroke="#b3353f" stroke-width="10"/><rect x="142" y="12" width="24" height="14" fill="#ffd34d"/><path d="M166 18l120-12v30z" fill="#ffd34d" opacity=".25"/><path d="M0 100q37-15 75 0t75 0t75 0t75 0v20H0z" fill="#285a8c"/>`,"le phare sur son rocher")+"<p>Île de Kerlan, tempête. Au matin, un corps est retrouvé au pied du phare, méconnaissable après la chute. Il porte le <b>caban et la chevalière</b> du riche armateur <b>Armand Kerlan</b>.</p><p>Le <b>Dr Sorel</b> l'identifie formellement. La famille n'a pas osé regarder.</p>"),
+ev("p2","👥 Sur l'île",who(face("#f0c8a0","#ddd"),"Armand","l'armateur")+who(face("#e8b48c","#777",false,glasses),"Dr Sorel","médecin et vieil ami")+who(face("#f0c8a0","#222",true),"Maëlle","nièce et héritière")+who(face("#d9a074","#5a3a20",true),"Gwen","gouvernante")+who(face("#f0c8a0","#a0522d"),"Loïc","gardien du phare")),
+ev("p3","🗣️ Déclarations","<div class='bub'><b>Maëlle :</b> J'hérite de tout, je sais ce que vous pensez.</div><div class='bub'><b>Loïc :</b> Le passage à pied ferme avec la marée. Après, personne n'arrive.</div><div class='bub'><b>Sorel :</b> C'est Armand. Aucun doute.</div>")],
+a:[ev("pa1","📐 La règle des douzièmes",P("La mer monte en 6 heures. Sur sa hauteur totale, elle gagne chaque heure :<br><b>1/12, 2/12, 3/12, 3/12, 2/12, 1/12</b>.")+tide)],
+b:[ev("pb1","📅 Annuaire des marées",P("Basse mer : <b>22h00</b>, hauteur 0 m.<br>Pleine mer : 04h00, hauteur 6 m.<br>Le passage est coupé quand l'eau dépasse <b>3 m</b>."))]},
+{c:[
+ev("p4","👣 Sur le passage","<p>Des traces arrivent vers l'île, à demi effacées. Quelqu'un est venu <b>à pied avant 1h</b>, et n'est jamais reparti.</p>"),
+ev("p5","✋ Examen du corps",svg("0 0 240 90",`<rect x="20" y="30" width="200" height="34" rx="17" fill="#e8b48c"/><rect x="150" y="26" width="24" height="42" fill="#222"/><circle cx="162" cy="47" r="12" fill="#eadfc4"/>`+txt(120,82,"poignet DROIT"),"montre au poignet droit")+"<p>Montre au poignet droit. La chevalière glisse, trop grande, sans aucune marque de bronzage dessous.</p>"),
+ev("p6","🔐 La trappe du phare","<p>Un cadenas à mot, et une étiquette : <span class='mono'>JAAGCRAR</span></p>")],
+a:[ev("pa2","✍️ Habitudes d'Armand","<p>Droitier, montre au poignet <b>gauche</b>. Chaussures en 42.</p>"),ev("pa3","🔤 Manuel de chiffrement",P("A=0, B=1 … Z=25.<br>Répéter la clé sous le message. <b>Soustraire</b> la clé, lettre par lettre. Si le résultat est négatif, ajouter 26.<br><span class='mono'>A B C D E F G H I J K L M<br>0 1 2 3 4 5 6 7 8 9 10 11 12<br>N O P Q R S T U V W X Y Z<br>13 14 15 16 17 18 19 20 21 22 23 24 25</span>"))],
+b:[ev("pb2","👞 Le mort","<p>Chaussures en <b>44</b>.</p>"),ev("pb3","🖼️ Photo retournée dans le bureau",P("Deux hommes qui se ressemblent. « Mon demi-frère <b>Yann</b>, le gaucher. Personne ne doit savoir qu'il existe. »")),ev("pb4","🗝️ Griffonné sur la trappe",P("La clé est le prénom de celui qui n'aurait pas dû être là."))]},
+{c:[
+ev("p7","🔦 La chambre de la lanterne","<p>Une couverture encore tiède, des boîtes de conserve, des cheveux blancs. <b>Quelqu'un vit caché ici.</b></p>"),
+ev("p8","✉️ Lettre trouvée sur Yann",P("« Viens à pied ce soir, avant la marée. Je te donnerai enfin ta part. — A. »")),
+ev("p9","💡 Les signaux","<p>Loïc a vu la lampe du phare clignoter à minuit, en direction du large. Il a noté les éclats.</p>")],
+a:[ev("pa4","💡 Carnet de Loïc",flashes)],
+b:[ev("pb5","📻 Code Morse (extrait)",P("<span class='mono'>A ·−  B −···  D −··  E ·<br>M −−  N −·  O −−−  R ·−·<br>S ···  T −  U ··−  V ···−</span>"))]},
+{c:[
+ev("p10","⛵ Le bateau","<p>Un bateau doit accoster à <b>5h</b>. Réservé sous un faux nom, <b>une seule place</b>, payée en espèces.</p>"),
+ev("p11","🏦 Relevé du Dr Sorel",P("Reçu il y a une semaine : un virement énorme d'Armand Kerlan.<br>Ses dettes de jeu : soldées.")),
+ev("p12","⚖️ Courrier d'avocat",P("« Votre arrestation pour fraude est prévue en janvier. — Me Le Goff, à M. Armand Kerlan »"))],
+a:[ev("pa5","🛏️ Gwen avoue","<p>« Vers 0h30, j'ai porté deux tasses au phare. La voix qui m'a remerciée à travers la porte, c'était Monsieur Armand. Par la fente des volets, j'ai aperçu avec lui un homme que je ne connaissais pas. »</p>")],
+b:[ev("pb6","🩺 Soirée au manoir","<p>Maëlle et Sorel ont joué aux échecs de 22h à 2h. Loïc était de quart au sémaphore, de l'autre côté de l'île.</p>")]}];
+const locks=[
+{t:"🔒 L'heure de la marée",q:"À quelle heure le passage a-t-il été coupé ? (4 chiffres, ex. 2330)",mode:"numeric",ok:v=>v.replace(/\D/g,"")==="0100",h:["Trois mètres, c'est quelle fraction de six mètres ?","Comptez les douzièmes heure par heure jusqu'à 6/12.","Trois heures après 22h."]},
+{t:"🔒 La trappe",q:"Déchiffrez JAAGCRAR.",mode:"text",ok:v=>v.replace(/[^a-z]/g,"")==="lanterne",h:["Qui ne devait pas être là ? Regardez la photo.","La clé est YANN, répétée deux fois.","J (9) moins Y (24) = -15, puis +26 = 11 : L."]},
+{t:"🔒 Les éclats",q:"Quel mot le phare envoyait-il ?",mode:"text",ok:v=>v.replace(/[^a-z]/g,"")==="bateau",h:["Barre longue = trait, point court = point.","Première série : −··· = B.","B, A, T…"]}];
+return {id:"phare",nom:"Le Mort du phare de Kerlan",niv:"★★★★★",duree:"60 à 75 minutes",intro:"La tempête, un phare, un corps, une identification formelle. Tout est clair. Beaucoup trop clair.",
+art:`<rect width="160" height="90" fill="#0b1630"/><path d="M68 75l5-52h14l5 52z" fill="#e8e2d0"/><path d="M72 38h17M70 55h20" stroke="#b3353f" stroke-width="7"/><rect x="72" y="13" width="16" height="10" fill="#ffd34d"/><path d="M88 17l70-12v28z" fill="#ffd34d" opacity=".3"/><path d="M0 75q20-12 40 0t40 0t40 0t40 0v15H0z" fill="#285a8c"/>`,
+titres:["Le corps","Ce n'est pas lui","Le fantôme du phare","Le plan"],E,locks,
+Q:[["mort","Qui est mort ?",["Armand","Yann","Loïc","Un naufragé inconnu"],1,"Montre à droite (gaucher), chevalière trop grande, pointure 44."],
+["tueur","Qui a provoqué sa mort ?",["Maëlle","Loïc","Le Dr Sorel","Gwen","Armand"],4,"Gwen l'a entendu au phare avec l'inconnu ; les autres ont des témoins."],
+["aide","Qui est son complice ?",["Maëlle","Le Dr Sorel","Loïc","Personne"],1,"Fausse identification formelle, et dettes soldées par Armand."],
+["indice","Comment la victime a-t-elle été attirée ?",["Une lettre promettant sa part","Un signal en morse","Un appel du médecin","Elle est venue par hasard"],0,"La lettre signée A. lui demandait de venir avant la marée."],
+["but","Quel était le but final ?",["Voler l'héritage de Maëlle","Faire accuser Loïc","Passer pour mort et fuir avant son arrestation","Protéger un secret de famille seulement"],2,"Courrier d'avocat, bateau à une place : un mort ne se fait pas arrêter."]],
+verite:"Menacé d'arrestation, Armand attire son demi-frère caché, Yann, avant que la marée ne ferme l'île. Il le précipite du phare après lui avoir passé son caban et sa chevalière, pendant que Sorel, payé, prépare la fausse identification. Puis il attend, caché dans la lanterne, le bateau de 5h."};
+}
+const CASES=[rideau,phare,larme,violon,comete];
 let shown=false;
 const get=()=>CASES.map(f=>f()).find(k=>k.id===S.cur);
 const save=()=>{try{localStorage.setItem("cabinet-v2",JSON.stringify(S))}catch(e){}};
@@ -200,21 +286,21 @@ function render(){
  C=S.cur?S.saves[S.cur]:null;
  if(!S.cur){
   const list=CASES.map(f=>f()), n=list.filter(k=>S.done[k.id]).length;
-  app.innerHTML=`<p class="gold">Enquêtes à deux</p><h1>Le Cabinet des enquêtes</h1><p class="mute">${n} affaire(s) résolue(s) sur ${list.length}</p><div class="grid">${list.map(k=>{const v=S.saves[k.id],d=S.done[k.id];return `<button class="tile ${d?"done":""}" data-case="${k.id}">${d?'<span class="check" aria-label="résolue">✓</span>':""}${svg("0 0 160 90",k.art,k.nom)}<b>${k.nom}</b><small>${k.niv} · ${v&&v.stage>0&&v.stage<4?"en cours":d?"rejouer":"à résoudre"}</small></button>`}).join("")}</div>`;
+  app.innerHTML=`<p class="gold">Enquêtes à deux</p><h1>Le Cabinet des enquêtes</h1><p class="mute">${n} affaire(s) résolue(s) sur ${list.length}</p><div class="grid">${list.map(k=>{const v=S.saves[k.id],d=S.done[k.id];return `<button class="tile ${d?"done":""}" data-case="${k.id}">${d?'<span class="check" aria-label="résolue">✓</span>':""}${svg("0 0 160 90",k.art,k.nom)}<b>${k.nom}</b><small>${k.niv} · ${v&&v.stage>0&&v.stage<=k.E.length?"en cours":d?"rejouer":"à résoudre"}</small></button>`}).join("")}</div>`;
   return;
  }
  const K=get(); let h=`<button data-act="home">← Toutes les enquêtes</button>`;
  if(C.stage===0){
-  h+=`<p class="gold">30 à 45 minutes · ${K.niv}</p><h1>${K.nom}</h1><div class="box">${svg("0 0 160 90",K.art,K.nom)}</div><p>${K.intro}</p><div class="box"><b>Comment jouer</b><br>Lisez le dossier commun ensemble, puis passez-vous le téléphone pour les dossiers secrets. Racontez, ne montrez pas. Ouvrez les cadenas, puis accusez.</div><button class="go" data-act="start">Commencer</button>`;
- } else if(C.stage<=3){
+  h+=`<p class="gold">${K.duree||"30 à 45 minutes"} · ${K.niv}</p><h1>${K.nom}</h1><div class="box">${svg("0 0 160 90",K.art,K.nom)}</div><p>${K.intro}</p><div class="box"><b>Comment jouer</b><br>Lisez le dossier commun ensemble, puis passez-vous le téléphone pour les dossiers secrets. Racontez, ne montrez pas. Ouvrez les cadenas, puis accusez.</div><button class="go" data-act="start">Commencer</button>`;
+ } else if(C.stage<=get().E.length){
   const i=C.stage-1,E=K.E;
-  h+=`<p class="gold">${K.nom} · Acte ${C.stage} sur 3</p><h2>${K.titres[i]}</h2><nav>${[["c","Commun"],["a","Détective 1"],["b","Détective 2"],["x",i<2?"Cadenas":"Accuser"]].map(([k,n])=>`<button data-tab="${k}" class="${C.tab===k?"on":""}">${n}</button>`).join("")}</nav>`;
+  h+=`<p class="gold">${K.nom} · Acte ${C.stage} sur ${E.length}</p><h2>${K.titres[i]}</h2><nav>${[["c","Commun"],["a","Détective 1"],["b","Détective 2"],["x",i<E.length-1?"Cadenas":"Accuser"]].map(([k,n])=>`<button data-tab="${k}" class="${C.tab===k?"on":""}">${n}</button>`).join("")}</nav>`;
   const acts=k=>E.slice(0,i+1).map((s,n)=>`<p class="mute">Acte ${n+1}</p>`+s[k].join("")).join("");
   if(C.tab==="c")h+=acts("c");
   else if(C.tab==="a"||C.tab==="b"){
    const d=C.tab==="a"?1:2;
    h+=shown?acts(C.tab)+`<button class="go" data-act="hide">Refermer mon dossier</button>`:`<div class="box"><h3>🤫 Dossier secret du Détective ${d}</h3><p>L'autre ne regarde pas l'écran.</p><button class="go" data-act="reveal">Je suis le Détective ${d}, ouvrir</button></div>`;
-  } else if(i<2){
+  } else if(i<E.length-1){
    const L=K.locks[i];
    h+=`<div class="box"><h3>${L.t}</h3><p>${L.q}</p><input id="code" inputmode="${L.mode}" autocomplete="off" aria-label="Réponse"><button class="go" data-act="try">Ouvrir</button><p class="err" role="status">${C.msg}</p></div><button data-act="hint">💡 Indice (${C.hints} utilisé·s)</button>${L.h.slice(0,C.open["hint"+i]||0).map(t=>`<div class="box">${t}</div>`).join("")}`;
   } else {
@@ -245,7 +331,7 @@ app.addEventListener("click",e=>{
   if(K.locks[i].ok(v)){C.stage++;C.tab="c";C.msg="";shown=false;scrollTo(0,0)}else{C.fails++;C.msg="Ça ne s'ouvre pas…"}}
  if(a==="accuse"){
   if(K.Q.some(q=>!C.open[q[0]]))C.msg="Répondez à toutes les questions.";
-  else{C.ans={};for(const q of K.Q)C.ans[q[0]]=C.open[q[0]];C.stage=4;C.msg="";S.done[S.cur]=true;scrollTo(0,0)}}
+  else{C.ans={};for(const q of K.Q)C.ans[q[0]]=C.open[q[0]];C.stage=K.E.length+1;C.msg="";S.done[S.cur]=true;scrollTo(0,0)}}
  if(a==="reset"){S.saves[S.cur]=fresh();shown=false;scrollTo(0,0)}
  render();
 });
